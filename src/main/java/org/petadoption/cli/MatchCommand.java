@@ -22,11 +22,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Uso:
- *   extract [--force]    lê data/animals/raw/*.txt e grava data/animals/profiles/*.json
- *   match <adotanteId>   gera o ranking em data/results/<adotanteId>.json
- *   interview <adotanteId> [--simulate <arquivo-persona>]
- *                        entrevista (no terminal, ou simulada por LLM) → data/adopters/<id>.json
+ * Usage:
+ *   extract [--force]    reads data/animals/raw/*.txt and writes data/animals/profiles/*.json
+ *   match <adopterId>    writes the ranking to data/results/<adopterId>.json
+ *   interview <adopterId> [--simulate <persona-file>]
+ *                        interview (in the terminal, or simulated by an LLM) → data/adopters/<id>.json
  */
 @Component
 public class MatchCommand implements CommandLineRunner {
@@ -101,8 +101,8 @@ public class MatchCommand implements CommandLineRunner {
             System.out.println("🔒 Dados pessoais removidos antes de chegar ao modelo: " + out.redactions());
         }
 
-        // Humano no circuito: nada é salvo sem confirmação. Na simulação a persona é fictícia
-        // e não há humano para confirmar, então salvamos e avisamos.
+        // Human in the loop: nothing is saved without confirmation. In a simulation the persona
+        // is fictional and there is no human to confirm, so we save and warn.
         boolean save;
         if (simulated) {
             System.out.println("(simulação: salvo sem confirmação humana; revise o arquivo)");
@@ -115,7 +115,7 @@ public class MatchCommand implements CommandLineRunner {
 
         Files.createDirectories(dataDir.resolve("interviews"));
         json.writerWithDefaultPrettyPrinter().writeValue(dataDir.resolve("adopters/" + id + ".json").toFile(), out.profile());
-        // A transcrição salva já é a versão filtrada pelo guardrail.
+        // The saved transcript is already the version filtered by the guardrail.
         Files.writeString(dataDir.resolve("interviews/" + id + ".txt"), InterviewerAgent.format(out.transcript()));
         System.out.println("Salvo em data/adopters/" + id + ".json (transcrição em data/interviews/" + id + ".txt)");
     }

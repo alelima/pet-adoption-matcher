@@ -8,15 +8,15 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Guardrail de SAÍDA, compartilhado pelos dois extratores (ficha → animal, transcrição → adotante).
+ * OUTPUT guardrail, shared by both extractors (profile text → animal, transcript → adopter).
  *
- * 1. verify: toda citação precisa existir literalmente na fonte. Citação inventada é sinal de
- *    alucinação: é removida e reportada.
- * 2. missing: campos críticos SEM nenhuma citação válida. Um valor que não se apoia em nada do
- *    que foi dito é suspeito (foi exatamente o caso de "Luna" virar gato).
+ * 1. verify: every quote must appear verbatim in the source. An invented quote is a sign of
+ *    hallucination: it is removed and reported.
+ * 2. missing: critical fields WITHOUT any valid quote. A value that isn't backed by anything
+ *    that was said is suspicious (exactly what happened when "Luna" turned into a cat).
  *
- * Não corrigimos o perfil em silêncio: devolvemos o que achamos, e quem chama decide
- * (avisar, pedir confirmação humana, mandar o Revisor olhar).
+ * We don't fix the profile silently: we return what we found, and the caller decides
+ * (warn, ask for human confirmation, have the Reviewer look at it).
  */
 public final class EvidenceVerifier {
 
@@ -42,7 +42,7 @@ public final class EvidenceVerifier {
         return new Result(valid, problems);
     }
 
-    /** Ignora caixa, pontuação e espaços: "SANS CHIEN." casa com "sans chien". */
+    /** Ignores case, punctuation and whitespace: "SANS CHIEN." matches "sans chien". */
     static String normalize(String s) {
         return s.toLowerCase().replaceAll("[\\s\\p{Punct}’«»]+", " ").trim();
     }

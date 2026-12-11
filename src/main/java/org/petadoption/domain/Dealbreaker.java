@@ -2,5 +2,5 @@ package org.petadoption.domain;
 
 import org.petadoption.domain.Enums.Source;
 
-/** Incompatibilidade eliminatória. {@code rule} é um código estável, bom para testes e métricas. */
+/** A ruling-out incompatibility. {@code rule} is a stable code, handy for tests and metrics. */
 public record Dealbreaker(String rule, String detail, Source source) {}

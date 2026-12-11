@@ -17,11 +17,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Orquestra uma entrevista: Respondent ⇄ guardrail ⇄ Entrevistador, até cobrir os assuntos
- * ou atingir o teto de turnos. Depois extrai o perfil da transcrição e confere as evidências.
+ * Orchestrates an interview: Respondent ⇄ guardrail ⇄ Interviewer, until all topics are
+ * covered or the turn cap is hit. Then it extracts the profile from the transcript and checks
+ * the evidence.
  *
- * Quem decide que a entrevista acabou é o CÓDIGO (todos os assuntos cobertos, ou teto),
- * não o modelo. O modelo só informa quais assuntos considera cobertos.
+ * The CODE decides when the interview is over (all topics covered, or the cap), not the model.
+ * The model only reports which topics it considers covered.
  */
 @Component
 public class InterviewSession {
@@ -35,7 +36,7 @@ public class InterviewSession {
                           Set<InterviewTopic> missingTopics, List<String> redactions,
                           List<String> evidenceProblems) {}
 
-    /** Campos que decidem eliminatórias: um valor sem citação aqui é suspeito. */
+    /** Fields that drive dealbreakers: a value without a quote here is suspicious. */
     static final Set<String> CRITICAL_FIELDS = Set.of(
             "housing", "landlordAllowsPets", "hoursAlonePerDay", "kidsAges", "currentPets", "wantedSpecies");
 
@@ -56,13 +57,13 @@ public class InterviewSession {
         List<Exchange> transcript = new ArrayList<>();
         Set<InterviewTopic> covered = EnumSet.noneOf(InterviewTopic.class);
         List<String> redactions = new ArrayList<>();
-        String question = OPENING;   // a abertura é fixa: não precisa de LLM para dizer "olá"
+        String question = OPENING;   // the opening is fixed: no LLM needed to say "hello"
 
         for (int turn = 1; turn <= maxTurns; turn++) {
             String raw = respondent.answer(question);
             if (raw == null || raw.isBlank()) break;
 
-            // Guardrail na fronteira: o texto filtrado é o ÚNICO que segue adiante.
+            // Guardrail at the boundary: the filtered text is the ONLY text that moves on.
             PiiRedactor.Result clean = redactor.redact(raw);
             if (clean.changed()) {
                 log.warn("turno {}: dados pessoais removidos da resposta: {}", turn, clean.found());
@@ -86,11 +87,11 @@ public class InterviewSession {
 
         AdopterProfile p = extractor.extract(transcript);
 
-        // As citações precisam existir na transcrição (já filtrada pelo guardrail de PII).
+        // Quotes must appear in the transcript (already filtered by the PII guardrail).
         var check = verifier.verify(p.evidence(), InterviewerAgent.format(transcript), CRITICAL_FIELDS);
         check.problems().forEach(problem -> log.warn("perfil de {}: {}", adopterId, problem));
 
-        // id e nome vêm do sistema, nunca do modelo (e nunca um nome real).
+        // id and name come from the system, never from the model (and never a real name).
         AdopterProfile profile = new AdopterProfile(adopterId, adopterId + " (entrevista)", p.housing(),
                 p.hasYard(), p.landlordAllowsPets(), p.hoursAlonePerDay(), p.activityLevel(),
                 p.kidsAges() == null ? List.of() : p.kidsAges(),

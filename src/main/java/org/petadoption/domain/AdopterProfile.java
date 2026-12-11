@@ -4,7 +4,7 @@ import org.petadoption.domain.Enums.*;
 
 import java.util.List;
 
-/** Perfil do adotante. Na Fase 1 é escrito à mão (sempre fictício). */
+/** Adopter profile. Written by hand in Phase 1 (always fictional), extracted from an interview in Phase 2. */
 public record AdopterProfile(
         String id,
         String displayName,
@@ -18,7 +18,7 @@ public record AdopterProfile(
         Experience experience,
         List<Species> wantedSpecies,
         String expectations,
-        // Fase 2: citações da transcrição da entrevista. Null em perfis escritos à mão.
+        // Phase 2: quotes from the interview transcript. Null for hand-written profiles.
         List<Evidence> evidence) {
 
     public AdopterProfile withEvidence(List<Evidence> newEvidence) {

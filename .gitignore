@@ -4,11 +4,11 @@ target/
 .idea/
 .vscode/
 data/results/
-# Transcrições de entrevistas: num uso real seriam dados pessoais
+# Interview transcripts: in real use they would be personal data
 data/interviews/
 
 # macOS
 .DS_Store
 
-# Instruções locais do assistente (contêm informações pessoais)
+# The assistant's local instructions (contain personal information)
 CLAUDE.md

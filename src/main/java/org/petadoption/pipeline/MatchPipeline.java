@@ -24,16 +24,16 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * A orquestração, escrita à mão. Na Fase 1 ela é sequencial:
+ * The orchestration, written by hand. In Phase 1 it is sequential:
  *
- *   ficha.txt ──Extrator──▶ profile.json ──┐
- *                                          ├─▶ Regras (código) ──▶ Matcher (LLM) ──▶ MatchResult
- *   adotante.json ─────────────────────────┘
+ *   profile.txt ──Extractor──▶ profile.json ──┐
+ *                                             ├─▶ Rules (code) ──▶ Matcher (LLM) ──▶ MatchResult
+ *   adopter.json ─────────────────────────────┘
  *
- * Fase 2: o Matcher agora passa por um loop de crítica com o Revisor (ver ReviewLoop).
+ * Phase 2: the Matcher now goes through a critique loop with the Reviewer (see ReviewLoop).
  *
- * Os estágios conversam por arquivos JSON tipados. É o "barramento" mais simples possível,
- * e deixa um humano inspecionar ou corrigir qualquer passo.
+ * Stages talk through typed JSON files. It is the simplest possible "bus", and it lets a
+ * human inspect or fix any step.
  */
 @Component
 public class MatchPipeline {
@@ -62,7 +62,7 @@ public class MatchPipeline {
         this.modelName = String.valueOf(chatModel.getDefaultOptions().getModel());
     }
 
-    /** Estágio 1: extrai as fichas que ainda não têm perfil (ou todas, com force). */
+    /** Stage 1: extracts the animal profiles that don't have a JSON profile yet (or all, with force). */
     public void extractAll(boolean force) throws IOException {
         Path rawDir = dataDir.resolve("animals/raw");
         Path outDir = dataDir.resolve("animals/profiles");
@@ -81,7 +81,7 @@ public class MatchPipeline {
         }
     }
 
-    /** Estágio 2: para um adotante, avalia todos os animais e devolve o ranking. */
+    /** Stage 2: for one adopter, assesses every animal and returns the ranking. */
     public List<MatchResult> matchAdopter(String adopterId) throws IOException {
         AdopterProfile adopter = json.readValue(
                 dataDir.resolve("adopters/" + adopterId + ".json").toFile(), AdopterProfile.class);
@@ -104,8 +104,8 @@ public class MatchPipeline {
         List<Dealbreaker> dealbreakers = rules.check(animal, adopter);
         List<String> questions = rules.openQuestions(animal, adopter);
 
-        // Curto-circuito: se uma regra elimina o par, NÃO chamamos o LLM.
-        // Economiza custo e evita que um texto persuasivo "relativize" uma eliminatória.
+        // Short circuit: if a rule rules the pair out, we do NOT call the LLM.
+        // It saves cost and keeps persuasive text from "softening" a dealbreaker.
         if (!dealbreakers.isEmpty()) {
             log.info("[{}×{}] eliminado por regra: {}", animal.id(), adopter.id(),
                     dealbreakers.stream().map(Dealbreaker::rule).toList());
@@ -118,8 +118,8 @@ public class MatchPipeline {
         String sheet = readSheet(animal.id());
         String adopterSource = readTranscript(adopter.id());
 
-        // Aqui o orquestrador "costura" os dois agentes: cada lambda fecha sobre o contexto
-        // (perfis e ficha) que aquele agente precisa. O ReviewLoop só vê avaliações e revisões.
+        // Here the orchestrator "stitches" the two agents together: each lambda closes over the
+        // context (profiles and sources) that agent needs. ReviewLoop only sees assessments and reviews.
         ReviewLoop.Outcome outcome = reviewLoop.run(
                 (previous, critique) -> previous == null
                         ? clampAll(matcher.assess(animal, adopter))
@@ -127,7 +127,7 @@ public class MatchPipeline {
                 assessment -> reviewer.review(sheet, adopterSource, animal, adopter, assessment));
 
         MatchAssessment a = outcome.assessment();
-        // Mínimo, não média: o match precisa ser bom NOS DOIS sentidos.
+        // Minimum, not average: the match has to be good in BOTH directions.
         int overall = Math.min(a.adopterFitsAnimal().score(), a.animalFitsAdopter().score());
 
         return new MatchResult(animal.id(), adopter.id(), true, List.of(),
@@ -139,7 +139,7 @@ public class MatchPipeline {
         return new MatchAssessment(clamp(a.adopterFitsAnimal()), clamp(a.animalFitsAdopter()));
     }
 
-    /** A transcrição é opcional: perfis escritos à mão (como a Claire) não têm uma. */
+    /** The transcript is optional: hand-written profiles (like Claire's) don't have one. */
     private String readTranscript(String adopterId) {
         Path t = dataDir.resolve("interviews/" + adopterId + ".txt");
         try {
@@ -158,7 +158,7 @@ public class MatchPipeline {
         }
     }
 
-    /** Validação de saída: a nota é um contrato (0-100); não confiamos que o LLM o respeite. */
+    /** Output validation: the score is a contract (0-100); we don't trust the LLM to honor it. */
     private static DirectionalScore clamp(DirectionalScore s) {
         int score = Math.max(0, Math.min(100, s.score()));
         if (score != s.score()) log.warn("nota fora da faixa ({}), ajustada para {}", s.score(), score);

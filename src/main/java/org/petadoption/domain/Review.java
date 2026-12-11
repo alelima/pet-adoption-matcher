@@ -3,7 +3,7 @@ package org.petadoption.domain;
 import java.util.List;
 
 /**
- * Saída do Revisor. Repare que não há um campo "aprovado/reprovado": o Revisor só OBSERVA
- * e aponta problemas. Quem DECIDE se o trabalho volta ao Matcher é o código (ReviewLoop).
+ * Reviewer output. Note there is no "approved/rejected" field: the Reviewer only OBSERVES
+ * and reports issues. The code (ReviewLoop) DECIDES whether the work goes back to the Matcher.
  */
 public record Review(List<ReviewIssue> issues, String feedbackForMatcher) {}

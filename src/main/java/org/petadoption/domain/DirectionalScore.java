@@ -2,7 +2,7 @@ package org.petadoption.domain;
 
 import java.util.List;
 
-/** Avaliação de uma direção do match (adotante→animal ou animal→adotante). */
+/** Assessment of one direction of the match (adopter→animal or animal→adopter). */
 public record DirectionalScore(
         int score,
         String justification,

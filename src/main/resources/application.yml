@@ -4,28 +4,28 @@ spring:
     banner-mode: off
   ai:
     model:
-      chat: ollama            # qual ChatModel o ChatClient usa (ollama | anthropic)
+      chat: ollama            # which ChatModel the ChatClient uses (ollama | anthropic)
     ollama:
       base-url: http://localhost:11434
       chat:
         options:
           model: qwen3.8
-          temperature: 0.0    # extração e matching: queremos o mais determinístico possível
+          temperature: 0.0    # extraction and matching: as deterministic as possible
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
 
 petadoption:
   data-dir: data
-  output-language: português do Brasil   # idioma das justificativas
+  output-language: português do Brasil   # language of the agents' output
   review:
-    max-revisions: 2      # teto do loop Matcher ↔ Revisor (custo e risco de discussão infinita)
-  agents:                 # modelo por agente; vazio = modelo padrão do provedor
+    max-revisions: 2      # cap on the Matcher ↔ Reviewer loop (cost, and the risk of endless disagreement)
+  agents:                 # model per agent; empty = the provider's default model
     extractor.model:
     matcher.model:
     reviewer.model:
-    interviewer.model: llama3.1:8b   # conversa precisa de rapidez; julgamento fica com o padrão
-    adopter-extractor.model:         # extração precisa de precisão: modelo padrão (qwen3.8)
-    persona.model: llama3.1:8b       # só para testes (simulador de adotante)
+    interviewer.model: llama3.1:8b   # conversation needs speed; judgment uses the default
+    adopter-extractor.model:         # extraction needs accuracy: default model (qwen3.8)
+    persona.model: llama3.1:8b       # tests only (adopter simulator)
   interview:
     max-turns: 12
 
@@ -33,10 +33,10 @@ logging:
   level:
     root: WARN
     org.petadoption: INFO
-    io.netty.resolver.dns: OFF   # aviso inofensivo de DNS nativo no macOS
+    io.netty.resolver.dns: OFF   # harmless native-DNS warning on macOS
 ---
-# Perfil opcional: mvn spring-boot:run -Dspring-boot.run.profiles=anthropic
-# Configure antes um limite de gasto no Claude Console.
+# Optional profile: mvn spring-boot:run -Dspring-boot.run.profiles=anthropic
+# Set a spending limit in the Claude Console first.
 spring:
   config:
     activate:
@@ -47,5 +47,5 @@ spring:
     anthropic:
       chat:
         options:
-          model: claude-haiku-5-5   # o modelo pequeno e barato, como pede o CLAUDE.md
+          model: claude-haiku-5-5   # the small, cheap model
           max-tokens: 4096

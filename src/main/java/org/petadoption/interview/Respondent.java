@@ -1,11 +1,11 @@
 package org.petadoption.interview;
 
 /**
- * Quem responde à entrevista. Pode ser uma pessoa no terminal ou um LLM simulando uma persona.
- * A sessão não sabe a diferença: é a mesma ideia de trocar o Ollama pelo servidor falso.
+ * Whoever answers the interview: a person in the terminal or an LLM role-playing a persona.
+ * The session can't tell the difference: same idea as swapping Ollama for a fake server.
  */
 @FunctionalInterface
 public interface Respondent {
-    /** @return a resposta, ou null se a pessoa encerrou a conversa. */
+    /** @return the answer, or null if the person ended the conversation. */
     String answer(String question);
 }

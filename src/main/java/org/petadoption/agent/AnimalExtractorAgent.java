@@ -16,10 +16,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 /**
- * Agente 1: ficha em texto livre → AnimalProfile.
+ * Agent 1: free-text animal profile → AnimalProfile.
  *
- * Contrato: entrada = texto da ficha; saída = AnimalProfile validado.
- * O agente não sabe nada do Matcher: só conhece o seu contrato.
+ * Contract: input = profile text; output = validated AnimalProfile.
+ * The agent knows nothing about the Matcher: it only knows its own contract.
  */
 @Component
 public class AnimalExtractorAgent {
@@ -41,9 +41,10 @@ public class AnimalExtractorAgent {
         var response = chat.prompt()
                 .system(systemPrompt)
                 .user(u -> u.text("Ficha do animal:\n\n{sheet}").param("sheet", sheet))
-                // Saída estruturada NATIVA: o schema vai como parâmetro da API (no Ollama, o campo
-                // "format") e o provedor restringe a geração a ele. Sem a flag, o schema seria só
-                // um texto pedindo "por favor, responda neste formato" no fim da mensagem.
+                // NATIVE structured output: the schema is sent as an API parameter (Ollama's
+                // "format" field) and the provider constrains generation to it. Without the flag,
+                // the schema would just be text at the end of the message asking "please answer
+                // in this format".
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(AnimalProfile.class);
@@ -58,8 +59,8 @@ public class AnimalExtractorAgent {
     }
 
     /**
-     * Validação de consistência dos limites. A saída nativa garante o FORMATO (status é um
-     * dos três valores, value é um inteiro), mas não a COERÊNCIA entre os dois campos.
+     * Consistency check for limits. Native output guarantees the FORMAT (status is one of
+     * the three values, value is an integer), but not the COHERENCE between the two fields.
      */
     private AnimalProfile normalizeLimits(AnimalProfile p) {
         Limit minKids = normalize(p.id(), "minKidsAge", p.minKidsAge(), 0, 17);
@@ -69,10 +70,10 @@ public class AnimalExtractorAgent {
 
     private static Limit normalize(String id, String field, Limit l, int min, int max) {
         if (l == null || l.status() == null) return Limit.UNKNOWN;
-        if (!l.isLimited()) return new Limit(l.status(), 0);   // value não tem significado aqui
+        if (!l.isLimited()) return new Limit(l.status(), 0);   // value is meaningless here
         if (l.value() < min || l.value() > max) {
-            // LIMITED com valor absurdo (ex.: 0h sozinho) é mais provavelmente invenção do que fato:
-            // rebaixamos para UNKNOWN, que vira pergunta ao abrigo, e avisamos.
+            // LIMITED with an absurd value (e.g. 0h alone) is more likely invented than stated:
+            // downgrade to UNKNOWN, which becomes a question for the shelter, and warn.
             log.warn("[{}] {} LIMITED com valor fora da faixa {}-{} ({}): tratado como UNKNOWN",
                     id, field, min, max, l.value());
             return Limit.UNKNOWN;
@@ -81,9 +82,9 @@ public class AnimalExtractorAgent {
     }
 
     /**
-     * Guardrail determinístico: toda citação precisa existir literalmente na ficha (ver
-     * EvidenceVerifier). No lado do animal não exigimos campos críticos: UNKNOWN é legítimo
-     * e não tem citação, e as regras nunca eliminam com UNKNOWN.
+     * Deterministic guardrail: every quote must appear verbatim in the profile text (see
+     * EvidenceVerifier). On the animal side no field is mandatory: UNKNOWN is legitimate
+     * and has no quote, and the rules never rule out a pair on UNKNOWN.
      */
     private AnimalProfile verifyEvidence(AnimalProfile p, String sheet) {
         var result = verifier.verify(p.evidence(), sheet, Set.of());

@@ -16,16 +16,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * O loop de crítica: Matcher → Revisor → (volta ao Matcher?) → ...
+ * The critique loop: Matcher → Reviewer → (back to the Matcher?) → ...
  *
- * Três decisões de design:
- * 1. O loop não conhece LLMs: recebe duas funções. Por isso é testável sem modelo e sem custo
- *    (ver ReviewLoopTest), o mesmo raciocínio do servidor Ollama falso, só que em memória.
- * 2. O Revisor observa; o CÓDIGO decide. Só problemas HIGH que o Matcher consegue corrigir
- *    devolvem o trabalho. EXTRACTION_ERROR não volta ao Matcher (ele não pode consertar a
- *    extração): vira alerta para o humano. Roteamento por tipo de problema.
- * 3. Limite duro de revisões. Um loop de agentes sem teto é um custo sem teto, e dois modelos
- *    podem discordar para sempre. Esgotou? O resultado sai marcado como UNRESOLVED.
+ * Three design decisions:
+ * 1. The loop knows nothing about LLMs: it takes two functions. That makes it testable with no
+ *    model and no cost (see ReviewLoopTest), same idea as the fake Ollama server, but in memory.
+ * 2. The Reviewer observes; the CODE decides. Only HIGH issues the Matcher can fix send the work
+ *    back. EXTRACTION_ERROR doesn't go back to the Matcher (it can't fix the extraction): it
+ *    becomes a flag for a human. Routing by issue type.
+ * 3. A hard cap on revisions. An agent loop without a cap is a cost without a cap, and two models
+ *    can disagree forever. Out of rounds? The result is marked UNRESOLVED.
  */
 public class ReviewLoop {
 
@@ -48,7 +48,7 @@ public class ReviewLoop {
 
     public Outcome run(Assessor matcher, Critic reviewer) {
         List<ReviewRound> history = new ArrayList<>();
-        Set<String> flags = new LinkedHashSet<>();   // sem duplicatas entre rodadas
+        Set<String> flags = new LinkedHashSet<>();   // no duplicates across rounds
 
         MatchAssessment current = matcher.assess(null, null);
         for (int round = 1; ; round++) {

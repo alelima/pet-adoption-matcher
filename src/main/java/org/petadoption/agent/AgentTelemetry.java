@@ -5,8 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatResponse;
 
 /**
- * Observabilidade mínima da Fase 1: uma linha por chamada, com modelo e tokens.
- * Na Fase 3 isso vira métricas Micrometer e traces OpenTelemetry.
+ * Minimal Phase 1 observability: one log line per call, with model and tokens.
+ * In Phase 3 this becomes Micrometer metrics and OpenTelemetry traces.
  */
 final class AgentTelemetry {
     private static final Logger log = LoggerFactory.getLogger("org.petadoption.telemetry");

@@ -4,7 +4,7 @@ import org.petadoption.domain.Enums.*;
 
 import java.util.List;
 
-/** Saída do Extrator: o perfil estruturado de um animal, extraído da ficha em texto livre. */
+/** Extractor output: an animal's structured profile, extracted from its free-text profile. */
 public record AnimalProfile(
         String id,
         String name,
@@ -21,17 +21,18 @@ public record AnimalProfile(
         Limit maxHoursAlone,
         List<String> healthNeeds,
         List<String> restrictions,
-        // Traços de personalidade ("afetuoso", "tímido no início", "segue o dono pela casa").
-        // Texto livre de propósito: temperamento é nuance, não cabe num enum. Não é usado pelas
-        // regras, só pelo Matcher, que julga se combina com as expectativas do adotante.
+        // Personality traits ("affectionate", "shy at first", "follows you around the house").
+        // Free text on purpose: temperament is nuance and doesn't fit an enum. The rules don't use
+        // it; only the Matcher does, to judge whether it fits the adopter's expectations.
         List<String> temperament,
         List<Evidence> evidence,
         String sourceLanguage) {
 
-    // "Withers": a única cópia campo a campo do record fica aqui. Quem precisa mudar um campo
-    // chama withX(...) em vez de repetir o construtor inteiro (e esquecer um campo novo).
+    // "Withers": the only field-by-field copy of the record lives here. Callers that need to
+    // change one field call withX(...) instead of repeating the whole constructor (and forgetting
+    // a new field).
 
-    /** O LLM não deve decidir o id: ele vem do nome do arquivo. */
+    /** The LLM must not decide the id: it comes from the file name. */
     public AnimalProfile withId(String newId) {
         return new AnimalProfile(newId, name, species, ageGroup, size, energyLevel, goodWithKids,
                 minKidsAge, goodWithDogs, goodWithCats, okApartment, needsExperiencedOwner,

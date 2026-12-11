@@ -7,14 +7,14 @@ import org.springframework.core.io.Resource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Utilidades comuns aos agentes. */
+/** Utilities shared by the agents. */
 final class Agents {
     private Agents() {}
 
     /**
-     * Cada agente pode usar um modelo diferente (petadoption.agents.<nome>.model).
-     * Vazio = o modelo padrão do provedor. Agentes de conversa precisam de rapidez;
-     * agentes de julgamento, de qualidade: não há motivo para usarem o mesmo modelo.
+     * Each agent can use a different model (petadoption.agents.<name>.model).
+     * Empty = the provider's default model. Conversational agents need speed; judgment
+     * agents need quality: there is no reason for them to share a model.
      */
     static ChatClient client(ChatClient.Builder builder, String model) {
         if (model == null || model.isBlank()) return builder.build();

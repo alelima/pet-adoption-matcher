@@ -9,8 +9,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Casos "este par NUNCA deve dar match". Como as regras são código puro,
- * dá para testar de forma determinística, sem LLM e sem custo.
+ * "This pair must NEVER match" cases. Since the rules are plain code, they can be tested
+ * deterministically, with no LLM and no cost.
  */
 class HardConstraintCheckerTest {
 
@@ -76,7 +76,7 @@ class HardConstraintCheckerTest {
         assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), p))).containsExactly("SPECIES_NOT_WANTED");
     }
 
-    // --- Os três estados de um limite (a regressão do maxHoursAlone = 0) ---
+    // --- The three states of a limit (the maxHoursAlone = 0 regression) ---
 
     @Test
     void limitedHoursAloneEliminatesWhenExceeded() {

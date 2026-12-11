@@ -42,9 +42,10 @@ class EvidenceVerifierTest {
     }
 
     /**
-     * O LIMITE deste guardrail, documentado como teste: ele prova que a citação EXISTE, não que o
-     * VALOR decorre dela. "species: CAT" apoiado em "tenho uma cadela" passa aqui. Pegar essa
-     * contradição exige entender o texto: é o trabalho do Revisor, não de um verificador.
+     * The LIMIT of this guardrail, documented as a test: it proves the quote EXISTS, not that the
+     * VALUE follows from it. "species: CAT" backed by "tenho uma cadela" ("I have a female dog")
+     * passes here. Catching that contradiction requires understanding the text: that's the
+     * Reviewer's job, not a verifier's.
      */
     @Test
     void doesNotCatchAWrongValueBackedByARealQuote() {

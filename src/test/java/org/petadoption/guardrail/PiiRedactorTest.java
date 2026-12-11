@@ -20,7 +20,7 @@ class PiiRedactorTest {
 
     @Test
     void keepsTheNumbersThatMatterForMatching() {
-        // Falso positivo seria grave: perderíamos a informação do perfil.
+        // A false positive would be serious: we would lose profile information.
         var text = "Fico 4 horas fora, tenho 2 cães, minha filha tem 12 anos e moro num 4½ desde 2019.";
         var r = redactor.redact(text);
         assertThat(r.changed()).isFalse();
