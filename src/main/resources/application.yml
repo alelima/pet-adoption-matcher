@@ -1,0 +1,51 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    model:
+      chat: ollama            # qual ChatModel o ChatClient usa (ollama | anthropic)
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen3.8
+          temperature: 0.0    # extração e matching: queremos o mais determinístico possível
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+
+petadoption:
+  data-dir: data
+  output-language: português do Brasil   # idioma das justificativas
+  review:
+    max-revisions: 2      # teto do loop Matcher ↔ Revisor (custo e risco de discussão infinita)
+  agents:                 # modelo por agente; vazio = modelo padrão do provedor
+    extractor.model:
+    matcher.model:
+    reviewer.model:
+    interviewer.model: llama3.1:8b   # conversa precisa de rapidez; julgamento fica com o padrão
+    adopter-extractor.model:         # extração precisa de precisão: modelo padrão (qwen3.8)
+    persona.model: llama3.1:8b       # só para testes (simulador de adotante)
+  interview:
+    max-turns: 12
+
+logging:
+  level:
+    root: WARN
+    org.petadoption: INFO
+    io.netty.resolver.dns: OFF   # aviso inofensivo de DNS nativo no macOS
+---
+# Perfil opcional: mvn spring-boot:run -Dspring-boot.run.profiles=anthropic
+# Configure antes um limite de gasto no Claude Console.
+spring:
+  config:
+    activate:
+      on-profile: anthropic
+  ai:
+    model:
+      chat: anthropic
+    anthropic:
+      chat:
+        options:
+          model: claude-haiku-5-5   # o modelo pequeno e barato, como pede o CLAUDE.md
+          max-tokens: 4096

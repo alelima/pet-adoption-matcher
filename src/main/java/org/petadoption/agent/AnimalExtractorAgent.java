@@ -1,0 +1,93 @@
+package org.petadoption.agent;
+
+import org.petadoption.domain.AnimalProfile;
+import org.petadoption.guardrail.EvidenceVerifier;
+import org.petadoption.domain.Limit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+
+/**
+ * Agente 1: ficha em texto livre → AnimalProfile.
+ *
+ * Contrato: entrada = texto da ficha; saída = AnimalProfile validado.
+ * O agente não sabe nada do Matcher: só conhece o seu contrato.
+ */
+@Component
+public class AnimalExtractorAgent {
+
+    private static final Logger log = LoggerFactory.getLogger(AnimalExtractorAgent.class);
+
+    private final ChatClient chat;
+    private final String systemPrompt;
+    private final EvidenceVerifier verifier = new EvidenceVerifier();
+
+    public AnimalExtractorAgent(ChatClient.Builder builder,
+                                @Value("classpath:prompts/extractor-system.st") Resource prompt,
+                                @Value("${petadoption.output-language}") String language) throws IOException {
+        this.chat = builder.build();
+        this.systemPrompt = prompt.getContentAsString(StandardCharsets.UTF_8).replace("{language}", language);
+    }
+
+    public AnimalProfile extract(String id, String sheet) {
+        var response = chat.prompt()
+                .system(systemPrompt)
+                .user(u -> u.text("Ficha do animal:\n\n{sheet}").param("sheet", sheet))
+                // Saída estruturada NATIVA: o schema vai como parâmetro da API (no Ollama, o campo
+                // "format") e o provedor restringe a geração a ele. Sem a flag, o schema seria só
+                // um texto pedindo "por favor, responda neste formato" no fim da mensagem.
+                .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+                .call()
+                .responseEntity(AnimalProfile.class);
+
+        AgentTelemetry.log("extractor", id, response.response());
+
+        AnimalProfile profile = response.entity();
+        if (profile == null) {
+            throw new IllegalStateException("Extrator não devolveu um perfil válido para " + id);
+        }
+        return verifyEvidence(normalizeLimits(profile.withId(id)), sheet);
+    }
+
+    /**
+     * Validação de consistência dos limites. A saída nativa garante o FORMATO (status é um
+     * dos três valores, value é um inteiro), mas não a COERÊNCIA entre os dois campos.
+     */
+    private AnimalProfile normalizeLimits(AnimalProfile p) {
+        Limit minKids = normalize(p.id(), "minKidsAge", p.minKidsAge(), 0, 17);
+        Limit maxAlone = normalize(p.id(), "maxHoursAlone", p.maxHoursAlone(), 1, 24);
+        return p.withLimits(minKids, maxAlone);
+    }
+
+    private static Limit normalize(String id, String field, Limit l, int min, int max) {
+        if (l == null || l.status() == null) return Limit.UNKNOWN;
+        if (!l.isLimited()) return new Limit(l.status(), 0);   // value não tem significado aqui
+        if (l.value() < min || l.value() > max) {
+            // LIMITED com valor absurdo (ex.: 0h sozinho) é mais provavelmente invenção do que fato:
+            // rebaixamos para UNKNOWN, que vira pergunta ao abrigo, e avisamos.
+            log.warn("[{}] {} LIMITED com valor fora da faixa {}-{} ({}): tratado como UNKNOWN",
+                    id, field, min, max, l.value());
+            return Limit.UNKNOWN;
+        }
+        return l;
+    }
+
+    /**
+     * Guardrail determinístico: toda citação precisa existir literalmente na ficha (ver
+     * EvidenceVerifier). No lado do animal não exigimos campos críticos: UNKNOWN é legítimo
+     * e não tem citação, e as regras nunca eliminam com UNKNOWN.
+     */
+    private AnimalProfile verifyEvidence(AnimalProfile p, String sheet) {
+        var result = verifier.verify(p.evidence(), sheet, Set.of());
+        result.problems().forEach(problem -> log.warn("[{}] {}", p.id(), problem));
+        return p.withEvidence(result.valid());
+    }
+}

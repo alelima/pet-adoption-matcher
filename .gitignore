@@ -1,0 +1,14 @@
+target/
+.env
+*.log
+.idea/
+.vscode/
+data/results/
+# Transcrições de entrevistas: num uso real seriam dados pessoais
+data/interviews/
+
+# macOS
+.DS_Store
+
+# Instruções locais do assistente (contêm informações pessoais)
+CLAUDE.md

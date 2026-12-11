@@ -1,0 +1,14 @@
+{
+  "id": "claire",
+  "displayName": "Claire (fictícia)",
+  "housing": "APARTMENT",
+  "hasYard": false,
+  "landlordAllowsPets": true,
+  "hoursAlonePerDay": 5,
+  "activityLevel": "MEDIUM",
+  "kidsAges": [12],
+  "currentPets": [],
+  "experience": "SOME",
+  "wantedSpecies": ["CAT", "DOG"],
+  "expectations": "Trabalho em modo híbrido e moro com minha filha de 12 anos num 4½ em Sherbrooke. Queremos um companheiro carinhoso para a casa; gostamos de caminhadas no fim de semana, mas não somos esportistas."
+}

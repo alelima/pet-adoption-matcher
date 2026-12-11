@@ -1,0 +1,50 @@
+{
+  "id" : "minou",
+  "name" : "MINOU",
+  "species" : "CAT",
+  "ageGroup" : "UNKNOWN",
+  "size" : "UNKNOWN",
+  "energyLevel" : "UNKNOWN",
+  "goodWithKids" : "UNKNOWN",
+  "minKidsAge" : {
+    "status" : "LIMITED",
+    "value" : 10
+  },
+  "goodWithDogs" : "NO",
+  "goodWithCats" : "UNKNOWN",
+  "okApartment" : "UNKNOWN",
+  "needsExperiencedOwner" : "UNKNOWN",
+  "maxHoursAlone" : {
+    "status" : "UNKNOWN",
+    "value" : 0
+  },
+  "healthNeeds" : [ "Hipotireoidismo: comprimido duas vezes ao dia, tratamento vitalício de baixo custo" ],
+  "restrictions" : [ "Sem cães no lar", "Coesabitação com outro gato possível apenas se for calmo e com introdução progressiva", "Estressado por gritos e agitação; precisa de ambiente calmo", "Apto a apartamento", "Meio ideal: ambiente calmo, com adultos ou crianças mais velhas" ],
+  "temperament" : [ "calmo", "afetuoso", "adora sonecas ao sol e carícias no sofá", "um pouco tímido nos primeiros dias", "depois de ganhar confiança, segue o dono por toda a casa" ],
+  "evidence" : [ {
+    "field" : "temperament",
+    "quote" : "gros matou calme et affectueux qui adore les siestes au soleil et les caresses sur le canapé. Il est un peu timide les premiers jours, mais une fois en confiance il vous suivra partout."
+  }, {
+    "field" : "healthNeeds",
+    "quote" : "Il fait de l'hypothyroïdie et doit recevoir un comprimé deux fois par jour (traitement à vie, peu coûteux)."
+  }, {
+    "field" : "dogs",
+    "quote" : "il cherche un foyer SANS CHIEN"
+  }, {
+    "field" : "cats",
+    "quote" : "Il pourrait cohabiter avec un autre chat calme après une introduction progressive."
+  }, {
+    "field" : "restrictions",
+    "quote" : "Il est stressé par les cris et l'agitation"
+  }, {
+    "field" : "restrictions",
+    "quote" : "Minou convient très bien à un appartement."
+  }, {
+    "field" : "restrictions",
+    "quote" : "un milieu calme, avec des adultes ou des enfants plus âgés"
+  }, {
+    "field" : "minKidsAge",
+    "quote" : "enfants de 10 ans et plus seulement"
+  } ],
+  "sourceLanguage" : "fr"
+}

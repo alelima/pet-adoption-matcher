@@ -1,0 +1,56 @@
+{
+  "id" : "rocky",
+  "name" : "ROCKY",
+  "species" : "DOG",
+  "ageGroup" : "ADULT",
+  "size" : "MEDIUM",
+  "energyLevel" : "HIGH",
+  "goodWithKids" : "UNKNOWN",
+  "minKidsAge" : {
+    "status" : "UNKNOWN",
+    "value" : 0
+  },
+  "goodWithDogs" : "YES",
+  "goodWithCats" : "NO",
+  "okApartment" : "NO",
+  "needsExperiencedOwner" : "YES",
+  "maxHoursAlone" : {
+    "status" : "LIMITED",
+    "value" : 6
+  },
+  "healthNeeds" : [ ],
+  "restrictions" : [ "não indicado para apartamento", "precisa de casa com quintal cercado com segurança (é um artista da fuga)", "evitar gatos e pequenos animais (forte instinto de caça)", "preferência por adotante com experiência com raças do norte", "necessita de pelo menos 2 horas de exercício diário" ],
+  "temperament" : [ "engraçado", "alta energia", "ama correr", "inteligente", "entedia-se rapidamente", "vocal quando não tem atividade suficiente", "destrói objetos por tédio", "brinca bem com outros cães" ],
+  "evidence" : [ {
+    "field" : "temperament",
+    "quote" : "Rocky is a goofy, high-energy boy who LOVES to run."
+  }, {
+    "field" : "temperament",
+    "quote" : "He is smart and gets bored quickly: without enough activity he becomes vocal and can chew things."
+  }, {
+    "field" : "temperament",
+    "quote" : "He did great with the children (6 and 9 years old) in his foster home and plays nicely with other dogs at the park."
+  }, {
+    "field" : "cats",
+    "quote" : "He has not been tested with cats, and given his strong prey drive we prefer a home without cats or small animals."
+  }, {
+    "field" : "dogs",
+    "quote" : "plays nicely with other dogs at the park"
+  }, {
+    "field" : "maxHoursAlone",
+    "quote" : "He should not be left alone more than 6 hours."
+  }, {
+    "field" : "restrictions",
+    "quote" : "He needs at least two hours of exercise every day"
+  }, {
+    "field" : "restrictions",
+    "quote" : "Rocky is not suited to apartment living: he needs a house with a securely fenced yard (he is an escape artist)."
+  }, {
+    "field" : "restrictions",
+    "quote" : "An adopter with experience with northern breeds is strongly preferred."
+  }, {
+    "field" : "restrictions",
+    "quote" : "given his strong prey drive we prefer a home without cats or small animals."
+  } ],
+  "sourceLanguage" : "en"
+}

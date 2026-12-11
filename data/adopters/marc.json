@@ -1,0 +1,33 @@
+{
+  "id" : "marc",
+  "displayName" : "marc (entrevista)",
+  "housing" : "HOUSE",
+  "hasYard" : true,
+  "landlordAllowsPets" : true,
+  "hoursAlonePerDay" : 4,
+  "activityLevel" : "HIGH",
+  "kidsAges" : [ ],
+  "currentPets" : [ {
+    "species" : "DOG",
+    "notes" : "Labradora muito sociável e amigável"
+  } ],
+  "experience" : "EXPERIENCED",
+  "wantedSpecies" : [ "DOG" ],
+  "expectations" : "Procura um cão ágil, enérgico e sociável, que possa acompanhá-lo em corridas e canicross, servindo como parceiro de atividade e companhia para a Luna.",
+  "evidence" : [ {
+    "field" : "housing",
+    "quote" : "Eu moro em uma casa própria, aqui em Magog, na rua Imaginaire, número 123."
+  }, {
+    "field" : "landlordAllowsPets",
+    "quote" : "Eu sou o proprietário da casa, então não há problema algum em ter animais."
+  }, {
+    "field" : "kidsAges",
+    "quote" : "Não, não tenho crianças em casa. Eu moro sozinho na casa."
+  }, {
+    "field" : "currentPets",
+    "quote" : "já tenho uma cadela, a Luna, que é uma labradora muito sociável e amigável."
+  }, {
+    "field" : "wantedSpecies",
+    "quote" : "Eu estou procurando adotar um cão que seja um parceiro de corrida e de canicross."
+  } ]
+}
