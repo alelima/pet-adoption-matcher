@@ -1,5 +1,7 @@
 # pet-adoption-matcher
 
+[![CI](https://github.com/alelima/pet-adoption-matcher/actions/workflows/ci.yml/badge.svg)](https://github.com/alelima/pet-adoption-matcher/actions/workflows/ci.yml)
+
 Projeto de estudo de **sistemas multi-agentes com LLMs**, com um tema beneficente: apoiar abrigos de animais na triagem de candidaturas de adoção.
 
 > **Todos os dados deste repositório são fictícios**: fichas de animais, adotantes, personas, endereços e telefones.
@@ -97,3 +99,7 @@ Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) ou API da Anthropic 
 - **Fase 1** ✅ Extrator de fichas + Matcher, por linha de comando
 - **Fase 2** ✅ Entrevistador + Revisor, loop de crítica, guardrails
 - **Fase 3** ⏳ Relator, observabilidade (traces, tokens e custo por execução), testes de qualidade com casos conhecidos, interface simples
+
+## Licença
+
+[MIT](LICENSE)
