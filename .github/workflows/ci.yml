@@ -5,11 +5,11 @@ on:
   push:
     branches: [main]
 
-# Menor privilégio: o job só precisa ler o código.
+# Least privilege: the job only needs to read the code.
 permissions:
   contents: read
 
-# Um push novo no mesmo PR cancela a execução anterior (economiza minutos de CI).
+# A new push to the same PR cancels the previous run (saves CI minutes).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Actions fixadas por SHA do commit, não por tag: uma tag pode ser movida para
-      # outro código, um SHA não (proteção contra ataque de cadeia de suprimentos).
+      # Actions pinned by commit SHA, not by tag: a tag can be moved to different
+      # code, a SHA cannot (protection against supply-chain attacks).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -32,5 +32,5 @@ jobs:
           java-version: '25'
           cache: maven
 
-      # Os testes não usam LLM: não há Ollama nem chave de API no CI.
+      # The tests don't call any LLM: no Ollama and no API key in CI.
       - run: mvn -B -ntp verify
