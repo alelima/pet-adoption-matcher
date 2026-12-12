@@ -11,6 +11,9 @@ public final class Enums {
 
     public enum AgeGroup { BABY, YOUNG, ADULT, SENIOR, UNKNOWN }
 
+    /** Whether the profile states an age. An approximate age ("environ 7 ans") counts as KNOWN. */
+    public enum AgeStatus { KNOWN, UNKNOWN }
+
     public enum Size { SMALL, MEDIUM, LARGE, UNKNOWN }
 
     public enum EnergyLevel { LOW, MEDIUM, HIGH, UNKNOWN }

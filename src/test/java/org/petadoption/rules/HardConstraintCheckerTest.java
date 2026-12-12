@@ -21,7 +21,7 @@ class HardConstraintCheckerTest {
     }
 
     private static AnimalProfile cat(Compat dogs, Limit minKidsAge, Limit maxHoursAlone) {
-        return new AnimalProfile("minou", "Minou", Species.CAT, AgeGroup.ADULT, Size.MEDIUM,
+        return new AnimalProfile("minou", "Minou", Species.CAT, Age.ofYears(7), AgeGroup.ADULT, Size.MEDIUM,
                 EnergyLevel.LOW, Compat.YES, minKidsAge, dogs, Compat.UNKNOWN, Compat.YES,
                 Compat.NO, maxHoursAlone, List.of(), List.of(), List.of(), List.of(), "fr");
     }
@@ -36,8 +36,8 @@ class HardConstraintCheckerTest {
                 kids, pets, Experience.SOME, List.of(Species.CAT, Species.DOG), "", null);
     }
 
-    private static List<String> codes(List<Dealbreaker> d) {
-        return d.stream().map(Dealbreaker::rule).toList();
+    private static List<String> codes(List<Dealbreaker> dealbreakers) {
+        return dealbreakers.stream().map(Dealbreaker::rule).toList();
     }
 
     @Test
@@ -56,24 +56,24 @@ class HardConstraintCheckerTest {
     @Test
     void unknownNeverEliminatesButBecomesAQuestion() {
         var cat = cat(Compat.UNKNOWN, Limit.UNKNOWN);
-        var p = adopter(Housing.APARTMENT, List.of(), List.of(
+        var adopter = adopter(Housing.APARTMENT, List.of(), List.of(
                 new CurrentPet(Species.DOG, "velhinho"), new CurrentPet(Species.CAT, "calmo")));
-        assertThat(checker.check(cat, p)).isEmpty();
-        assertThat(checker.openQuestions(cat, p)).hasSize(2);
+        assertThat(checker.check(cat, adopter)).isEmpty();
+        assertThat(checker.openQuestions(cat, adopter)).hasSize(2);
     }
 
     @Test
     void landlordRefusalEliminatesEverything() {
-        var p = new AdopterProfile("x", "X", Housing.APARTMENT, false, false, 4, EnergyLevel.LOW,
+        var adopter = new AdopterProfile("x", "X", Housing.APARTMENT, false, false, 4, EnergyLevel.LOW,
                 List.of(), List.of(), Experience.NONE, List.of(Species.CAT), "", null);
-        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), p))).containsExactly("LANDLORD_FORBIDS_PETS");
+        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly("LANDLORD_FORBIDS_PETS");
     }
 
     @Test
     void unwantedSpeciesIsEliminatory() {
-        var p = new AdopterProfile("x", "X", Housing.HOUSE, true, true, 4, EnergyLevel.HIGH,
+        var adopter = new AdopterProfile("x", "X", Housing.HOUSE, true, true, 4, EnergyLevel.HIGH,
                 List.of(), List.of(), Experience.SOME, List.of(Species.DOG), "", null);
-        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), p))).containsExactly("SPECIES_NOT_WANTED");
+        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly("SPECIES_NOT_WANTED");
     }
 
     // --- The three states of a limit (the maxHoursAlone = 0 regression) ---
@@ -87,24 +87,24 @@ class HardConstraintCheckerTest {
     @Test
     void unlimitedHoursAloneNeverEliminatesNorAsks() {
         var cat = cat(Compat.YES, Limit.UNKNOWN, Limit.UNLIMITED);
-        var p = aloneFor(10);
-        assertThat(checker.check(cat, p)).isEmpty();
-        assertThat(checker.openQuestions(cat, p)).isEmpty();
+        var adopter = aloneFor(10);
+        assertThat(checker.check(cat, adopter)).isEmpty();
+        assertThat(checker.openQuestions(cat, adopter)).isEmpty();
     }
 
     @Test
     void unknownHoursAloneNeverEliminatesButAsks() {
         var cat = cat(Compat.YES, Limit.UNKNOWN, Limit.UNKNOWN);
-        var p = aloneFor(10);
-        assertThat(checker.check(cat, p)).isEmpty();
-        assertThat(checker.openQuestions(cat, p)).singleElement().asString().contains("10h");
+        var adopter = aloneFor(10);
+        assertThat(checker.check(cat, adopter)).isEmpty();
+        assertThat(checker.openQuestions(cat, adopter)).singleElement().asString().contains("10h");
     }
 
     @Test
     void missingLimitFieldIsTreatedAsUnknownNotUnlimited() {
         var cat = cat(Compat.YES, null, null);
-        var p = aloneFor(10);
-        assertThat(checker.check(cat, p)).isEmpty();
-        assertThat(checker.openQuestions(cat, p)).hasSize(1);
+        var adopter = aloneFor(10);
+        assertThat(checker.check(cat, adopter)).isEmpty();
+        assertThat(checker.openQuestions(cat, adopter)).hasSize(1);
     }
 }

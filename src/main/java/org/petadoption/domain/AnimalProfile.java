@@ -9,6 +9,9 @@ public record AnimalProfile(
         String id,
         String name,
         Species species,
+        Age age,
+        // Computed by code from species + age (AgeClassifier). The model is told to leave it
+        // UNKNOWN, and whatever it writes is overwritten, like the id.
         AgeGroup ageGroup,
         Size size,
         EnergyLevel energyLevel,
@@ -34,19 +37,25 @@ public record AnimalProfile(
 
     /** The LLM must not decide the id: it comes from the file name. */
     public AnimalProfile withId(String newId) {
-        return new AnimalProfile(newId, name, species, ageGroup, size, energyLevel, goodWithKids,
+        return new AnimalProfile(newId, name, species, age, ageGroup, size, energyLevel, goodWithKids,
+                minKidsAge, goodWithDogs, goodWithCats, okApartment, needsExperiencedOwner,
+                maxHoursAlone, healthNeeds, restrictions, temperament, evidence, sourceLanguage);
+    }
+
+    public AnimalProfile withAge(Age newAge, AgeGroup newAgeGroup) {
+        return new AnimalProfile(id, name, species, newAge, newAgeGroup, size, energyLevel, goodWithKids,
                 minKidsAge, goodWithDogs, goodWithCats, okApartment, needsExperiencedOwner,
                 maxHoursAlone, healthNeeds, restrictions, temperament, evidence, sourceLanguage);
     }
 
     public AnimalProfile withLimits(Limit newMinKidsAge, Limit newMaxHoursAlone) {
-        return new AnimalProfile(id, name, species, ageGroup, size, energyLevel, goodWithKids,
+        return new AnimalProfile(id, name, species, age, ageGroup, size, energyLevel, goodWithKids,
                 newMinKidsAge, goodWithDogs, goodWithCats, okApartment, needsExperiencedOwner,
                 newMaxHoursAlone, healthNeeds, restrictions, temperament, evidence, sourceLanguage);
     }
 
     public AnimalProfile withEvidence(List<Evidence> newEvidence) {
-        return new AnimalProfile(id, name, species, ageGroup, size, energyLevel, goodWithKids,
+        return new AnimalProfile(id, name, species, age, ageGroup, size, energyLevel, goodWithKids,
                 minKidsAge, goodWithDogs, goodWithCats, okApartment, needsExperiencedOwner,
                 maxHoursAlone, healthNeeds, restrictions, temperament, newEvidence, sourceLanguage);
     }
