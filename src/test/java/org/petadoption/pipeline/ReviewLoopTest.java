@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ReviewLoopTest {
 
     private static MatchAssessment assessment(int score) {
-        var d = new DirectionalScore(score, "j", List.of(), List.of());
-        return new MatchAssessment(d, d);
+        var directional = new DirectionalScore(score, "j", List.of(), List.of());
+        return new MatchAssessment(directional, directional);
     }
 
     private static Review ok() {
@@ -43,53 +43,53 @@ class ReviewLoopTest {
 
     private static ReviewLoop.Critic scriptedReviewer(Review... reviews) {
         Deque<Review> queue = new ArrayDeque<>(List.of(reviews));
-        return a -> queue.isEmpty() ? ok() : queue.poll();
+        return assessment -> queue.isEmpty() ? ok() : queue.poll();
     }
 
     @Test
     void approvedOnFirstTryCallsMatcherOnce() {
         var matcher = new ScriptedMatcher();
-        var out = new ReviewLoop(2).run(matcher, scriptedReviewer(ok()));
+        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(ok()));
         assertThat(matcher.calls).isEqualTo(1);
-        assertThat(out.status()).isEqualTo(ReviewStatus.APPROVED);
-        assertThat(out.history()).hasSize(1);
+        assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED);
+        assertThat(outcome.history()).hasSize(1);
     }
 
     @Test
     void highIssueSendsWorkBackWithTheCritique() {
         var matcher = new ScriptedMatcher();
         var critique = issue(IssueType.HALLUCINATION, Severity.HIGH);
-        var out = new ReviewLoop(2).run(matcher, scriptedReviewer(critique, ok()));
+        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(critique, ok()));
         assertThat(matcher.calls).isEqualTo(2);
         assertThat(matcher.lastCritique).isSameAs(critique);   // the context reached the Matcher
-        assertThat(out.status()).isEqualTo(ReviewStatus.APPROVED_AFTER_REVISION);
-        assertThat(out.assessment().adopterFitsAnimal().score()).isEqualTo(70);
+        assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED_AFTER_REVISION);
+        assertThat(outcome.assessment().adopterFitsAnimal().score()).isEqualTo(70);
     }
 
     @Test
     void lowIssuesDoNotTriggerRevision() {
         var matcher = new ScriptedMatcher();
-        var out = new ReviewLoop(2).run(matcher, scriptedReviewer(issue(IssueType.BIAS, Severity.LOW)));
+        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(issue(IssueType.BIAS, Severity.LOW)));
         assertThat(matcher.calls).isEqualTo(1);
-        assertThat(out.status()).isEqualTo(ReviewStatus.APPROVED);
+        assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED);
     }
 
     @Test
     void extractionErrorGoesToHumanNotBackToMatcher() {
         var matcher = new ScriptedMatcher();
-        var out = new ReviewLoop(2).run(matcher,
+        var outcome = new ReviewLoop(2).run(matcher,
                 scriptedReviewer(issue(IssueType.EXTRACTION_ERROR, Severity.HIGH)));
         assertThat(matcher.calls).isEqualTo(1);
-        assertThat(out.flagsForHuman()).singleElement().asString().contains("erro de extração");
+        assertThat(outcome.flagsForHuman()).singleElement().asString().contains("erro de extração");
     }
 
     @Test
     void endlessDisagreementStopsAtTheCeiling() {
         var matcher = new ScriptedMatcher();
         var high = issue(IssueType.SCORE_INCONSISTENT, Severity.HIGH);
-        var out = new ReviewLoop(2).run(matcher, a -> high);   // the Reviewer is never satisfied
+        var outcome = new ReviewLoop(2).run(matcher, assessment -> high);   // the Reviewer is never satisfied
         assertThat(matcher.calls).isEqualTo(3);                // 1 assessment + 2 revisions
-        assertThat(out.status()).isEqualTo(ReviewStatus.UNRESOLVED);
-        assertThat(out.history()).hasSize(3);
+        assertThat(outcome.status()).isEqualTo(ReviewStatus.UNRESOLVED);
+        assertThat(outcome.history()).hasSize(3);
     }
 }

@@ -13,13 +13,13 @@ final class AgentTelemetry {
 
     private AgentTelemetry() {}
 
-    static void log(String agent, String subject, ChatResponse r) {
-        if (r == null || r.getMetadata() == null) return;
-        var m = r.getMetadata();
-        var u = m.getUsage();
+    static void log(String agent, String subject, ChatResponse response) {
+        if (response == null || response.getMetadata() == null) return;
+        var metadata = response.getMetadata();
+        var usage = metadata.getUsage();
         log.info("agent={} subject={} model={} inputTokens={} outputTokens={}",
-                agent, subject, m.getModel(),
-                u == null ? "?" : u.getPromptTokens(),
-                u == null ? "?" : u.getCompletionTokens());
+                agent, subject, metadata.getModel(),
+                usage == null ? "?" : usage.getPromptTokens(),
+                usage == null ? "?" : usage.getCompletionTokens());
     }
 }

@@ -66,14 +66,14 @@ public class InterviewSession {
             // Guardrail at the boundary: the filtered text is the ONLY text that moves on.
             PiiRedactor.Result clean = redactor.redact(raw);
             if (clean.changed()) {
-                log.warn("turno {}: dados pessoais removidos da resposta: {}", turn, clean.found());
+                log.warn("turn {}: personal data removed from the answer: {}", turn, clean.found());
                 redactions.addAll(clean.found());
             }
             transcript.add(new Exchange(question, clean.text()));
 
             InterviewTurn next = interviewer.nextTurn(transcript);
             covered.addAll(next.coveredTopics());
-            log.info("turno {}: assuntos cobertos {}/{}", turn, covered.size(), InterviewTopic.values().length);
+            log.info("turn {}: topics covered {}/{}", turn, covered.size(), InterviewTopic.values().length);
             if (covered.containsAll(EnumSet.allOf(InterviewTopic.class))) break;
             if (next.nextQuestion() == null || next.nextQuestion().isBlank()) break;
             question = next.nextQuestion();
@@ -82,22 +82,22 @@ public class InterviewSession {
         Set<InterviewTopic> missing = EnumSet.allOf(InterviewTopic.class);
         missing.removeAll(covered);
         if (!missing.isEmpty()) {
-            log.warn("entrevista terminou sem cobrir {}: esses campos do perfil podem estar errados", missing);
+            log.warn("interview ended without covering {}: those profile fields may be wrong", missing);
         }
 
-        AdopterProfile p = extractor.extract(transcript);
+        AdopterProfile extracted = extractor.extract(transcript);
 
         // Quotes must appear in the transcript (already filtered by the PII guardrail).
-        var check = verifier.verify(p.evidence(), InterviewerAgent.format(transcript), CRITICAL_FIELDS);
-        check.problems().forEach(problem -> log.warn("perfil de {}: {}", adopterId, problem));
+        var check = verifier.verify(extracted.evidence(), InterviewerAgent.format(transcript), CRITICAL_FIELDS);
+        check.problems().forEach(problem -> log.warn("profile of {}: {}", adopterId, problem));
 
         // id and name come from the system, never from the model (and never a real name).
-        AdopterProfile profile = new AdopterProfile(adopterId, adopterId + " (entrevista)", p.housing(),
-                p.hasYard(), p.landlordAllowsPets(), p.hoursAlonePerDay(), p.activityLevel(),
-                p.kidsAges() == null ? List.of() : p.kidsAges(),
-                p.currentPets() == null ? List.of() : p.currentPets(),
-                p.experience(), p.wantedSpecies() == null ? List.of() : p.wantedSpecies(),
-                p.expectations(), check.valid());
+        AdopterProfile profile = new AdopterProfile(adopterId, adopterId + " (interview)", extracted.housing(),
+                extracted.hasYard(), extracted.landlordAllowsPets(), extracted.hoursAlonePerDay(), extracted.activityLevel(),
+                extracted.kidsAges() == null ? List.of() : extracted.kidsAges(),
+                extracted.currentPets() == null ? List.of() : extracted.currentPets(),
+                extracted.experience(), extracted.wantedSpecies() == null ? List.of() : extracted.wantedSpecies(),
+                extracted.expectations(), check.valid());
         return new Outcome(profile, transcript, missing, redactions, check.problems());
     }
 }

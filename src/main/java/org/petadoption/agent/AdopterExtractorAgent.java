@@ -34,13 +34,13 @@ public class AdopterExtractorAgent {
     public AdopterProfile extract(List<Exchange> transcript) {
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(u -> u.text("Transcrição da entrevista:\n\n{t}").param("t", InterviewerAgent.format(transcript)))
+                .user(user -> user.text("Transcrição da entrevista:\n\n{transcript}").param("transcript", InterviewerAgent.format(transcript)))
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(AdopterProfile.class);
         AgentTelemetry.log("adopter-extractor", "transcript", response.response());
-        AdopterProfile p = response.entity();
-        if (p == null) throw new IllegalStateException("Não foi possível extrair o perfil do adotante");
-        return p;
+        AdopterProfile profile = response.entity();
+        if (profile == null) throw new IllegalStateException("Could not extract the adopter profile");
+        return profile;
     }
 }

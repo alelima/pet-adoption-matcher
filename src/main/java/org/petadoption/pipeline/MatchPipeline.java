@@ -68,16 +68,16 @@ public class MatchPipeline {
         Path outDir = dataDir.resolve("animals/profiles");
         Files.createDirectories(outDir);
         for (Path raw : list(rawDir, ".txt")) {
-            String id = stripExt(raw);
+            String id = stripExtension(raw);
             Path out = outDir.resolve(id + ".json");
             if (Files.exists(out) && !force) {
-                log.info("[{}] perfil já existe, pulando (use --force para refazer)", id);
+                log.info("[{}] profile already exists, skipping (use --force to redo)", id);
                 continue;
             }
-            log.info("[{}] extraindo...", id);
-            AnimalProfile p = extractor.extract(id, Files.readString(raw));
-            json.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), p);
-            log.info("[{}] salvo em {}", id, out);
+            log.info("[{}] extracting...", id);
+            AnimalProfile profile = extractor.extract(id, Files.readString(raw));
+            json.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), profile);
+            log.info("[{}] saved to {}", id, out);
         }
     }
 
@@ -107,14 +107,14 @@ public class MatchPipeline {
         // Short circuit: if a rule rules the pair out, we do NOT call the LLM.
         // It saves cost and keeps persuasive text from "softening" a dealbreaker.
         if (!dealbreakers.isEmpty()) {
-            log.info("[{}×{}] eliminado por regra: {}", animal.id(), adopter.id(),
+            log.info("[{}×{}] ruled out by rule: {}", animal.id(), adopter.id(),
                     dealbreakers.stream().map(Dealbreaker::rule).toList());
             return new MatchResult(animal.id(), adopter.id(), false, dealbreakers,
                     null, null, 0, questions, ReviewStatus.NOT_REVIEWED, List.of(), List.of(),
                     "rules-only", Instant.now());
         }
 
-        log.info("[{}×{}] passou nas regras, chamando o Matcher...", animal.id(), adopter.id());
+        log.info("[{}×{}] passed the rules, calling the Matcher...", animal.id(), adopter.id());
         String sheet = readSheet(animal.id());
         String adopterSource = readTranscript(adopter.id());
 
@@ -126,56 +126,56 @@ public class MatchPipeline {
                         : clampAll(matcher.revise(animal, adopter, previous, critique)),
                 assessment -> reviewer.review(sheet, adopterSource, animal, adopter, assessment));
 
-        MatchAssessment a = outcome.assessment();
+        MatchAssessment finalAssessment = outcome.assessment();
         // Minimum, not average: the match has to be good in BOTH directions.
-        int overall = Math.min(a.adopterFitsAnimal().score(), a.animalFitsAdopter().score());
+        int overall = Math.min(finalAssessment.adopterFitsAnimal().score(), finalAssessment.animalFitsAdopter().score());
 
         return new MatchResult(animal.id(), adopter.id(), true, List.of(),
-                a.adopterFitsAnimal(), a.animalFitsAdopter(), overall, questions,
+                finalAssessment.adopterFitsAnimal(), finalAssessment.animalFitsAdopter(), overall, questions,
                 outcome.status(), outcome.history(), outcome.flagsForHuman(), modelName, Instant.now());
     }
 
-    private MatchAssessment clampAll(MatchAssessment a) {
-        return new MatchAssessment(clamp(a.adopterFitsAnimal()), clamp(a.animalFitsAdopter()));
+    private MatchAssessment clampAll(MatchAssessment assessment) {
+        return new MatchAssessment(clamp(assessment.adopterFitsAnimal()), clamp(assessment.animalFitsAdopter()));
     }
 
     /** The transcript is optional: hand-written profiles (like Claire's) don't have one. */
     private String readTranscript(String adopterId) {
-        Path t = dataDir.resolve("interviews/" + adopterId + ".txt");
+        Path transcript = dataDir.resolve("interviews/" + adopterId + ".txt");
         try {
-            return Files.exists(t) ? Files.readString(t)
+            return Files.exists(transcript) ? Files.readString(transcript)
                     : "(não há transcrição: este perfil foi escrito à mão; trate-o como fonte)";
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
         }
     }
 
     private String readSheet(String animalId) {
         try {
             return Files.readString(dataDir.resolve("animals/raw/" + animalId + ".txt"));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Ficha original não encontrada para " + animalId, e);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Original animal profile text not found for " + animalId, exception);
         }
     }
 
     /** Output validation: the score is a contract (0-100); we don't trust the LLM to honor it. */
-    private static DirectionalScore clamp(DirectionalScore s) {
-        int score = Math.max(0, Math.min(100, s.score()));
-        if (score != s.score()) log.warn("nota fora da faixa ({}), ajustada para {}", s.score(), score);
-        return new DirectionalScore(score, s.justification(),
-                s.strengths() == null ? List.of() : s.strengths(),
-                s.concerns() == null ? List.of() : s.concerns());
+    private static DirectionalScore clamp(DirectionalScore directional) {
+        int score = Math.max(0, Math.min(100, directional.score()));
+        if (score != directional.score()) log.warn("score out of range ({}), clamped to {}", directional.score(), score);
+        return new DirectionalScore(score, directional.justification(),
+                directional.strengths() == null ? List.of() : directional.strengths(),
+                directional.concerns() == null ? List.of() : directional.concerns());
     }
 
-    private static List<Path> list(Path dir, String ext) throws IOException {
+    private static List<Path> list(Path dir, String extension) throws IOException {
         if (!Files.isDirectory(dir)) return List.of();
-        try (Stream<Path> s = Files.list(dir)) {
-            return s.filter(p -> p.toString().endsWith(ext)).sorted().toList();
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.filter(file -> file.toString().endsWith(extension)).sorted().toList();
         }
     }
 
-    private static String stripExt(Path p) {
-        String n = p.getFileName().toString();
-        return n.substring(0, n.lastIndexOf('.'));
+    private static String stripExtension(Path file) {
+        String fileName = file.getFileName().toString();
+        return fileName.substring(0, fileName.lastIndexOf('.'));
     }
 }

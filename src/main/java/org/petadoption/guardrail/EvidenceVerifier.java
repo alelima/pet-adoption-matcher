@@ -26,24 +26,24 @@ public final class EvidenceVerifier {
         List<String> problems = new ArrayList<>();
         String haystack = normalize(source);
         List<Evidence> valid = evidence == null ? List.of() : evidence.stream()
-                .filter(e -> {
-                    boolean ok = e.quote() != null && !e.quote().isBlank()
-                            && haystack.contains(normalize(e.quote()));
-                    if (!ok) problems.add("citação não encontrada na fonte (campo %s): \"%s\""
-                            .formatted(e.field(), e.quote()));
-                    return ok;
+                .filter(item -> {
+                    boolean found = item.quote() != null && !item.quote().isBlank()
+                            && haystack.contains(normalize(item.quote()));
+                    if (!found) problems.add("quote not found in the source (field %s): \"%s\""
+                            .formatted(item.field(), item.quote()));
+                    return found;
                 })
                 .toList();
 
         Set<String> supported = valid.stream().map(Evidence::field).collect(Collectors.toSet());
         criticalFields.stream().sorted()
-                .filter(f -> !supported.contains(f))
-                .forEach(f -> problems.add("campo crítico sem evidência na fonte: " + f));
+                .filter(field -> !supported.contains(field))
+                .forEach(field -> problems.add("critical field without evidence in the source: " + field));
         return new Result(valid, problems);
     }
 
     /** Ignores case, punctuation and whitespace: "SANS CHIEN." matches "sans chien". */
-    static String normalize(String s) {
-        return s.toLowerCase().replaceAll("[\\s\\p{Punct}’«»]+", " ").trim();
+    static String normalize(String text) {
+        return text.toLowerCase().replaceAll("[\\s\\p{Punct}’«»]+", " ").trim();
     }
 }

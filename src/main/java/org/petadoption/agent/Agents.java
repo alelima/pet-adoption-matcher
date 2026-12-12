@@ -21,7 +21,7 @@ final class Agents {
         return builder.defaultOptions(ChatOptions.builder().model(model)).build();
     }
 
-    static String prompt(Resource r, String language) throws IOException {
-        return r.getContentAsString(StandardCharsets.UTF_8).replace("{language}", language);
+    static String prompt(Resource resource, String language) throws IOException {
+        return resource.getContentAsString(StandardCharsets.UTF_8).replace("{language}", language);
     }
 }

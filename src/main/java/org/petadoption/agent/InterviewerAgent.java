@@ -41,20 +41,20 @@ public class InterviewerAgent {
     public InterviewTurn nextTurn(List<Exchange> transcript) {
         var response = chat.prompt()
                 .system(interviewPrompt)
-                .user(u -> u.text("Transcrição até agora:\n\n{t}").param("t", format(transcript)))
+                .user(user -> user.text("Transcrição até agora:\n\n{transcript}").param("transcript", format(transcript)))
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(InterviewTurn.class);
         AgentTelemetry.log("interviewer", "turn-" + transcript.size(), response.response());
-        InterviewTurn t = response.entity();
-        if (t == null) throw new IllegalStateException("Entrevistador não devolveu um turno válido");
-        return new InterviewTurn(t.coveredTopics() == null ? List.of() : t.coveredTopics(), t.nextQuestion());
+        InterviewTurn turn = response.entity();
+        if (turn == null) throw new IllegalStateException("Interviewer returned no valid turn");
+        return new InterviewTurn(turn.coveredTopics() == null ? List.of() : turn.coveredTopics(), turn.nextQuestion());
     }
 
 
     public static String format(List<Exchange> transcript) {
         return transcript.stream()
-                .map(e -> "Entrevistador: " + e.question() + "\nAdotante: " + e.answer())
+                .map(exchange -> "Entrevistador: " + exchange.question() + "\nAdotante: " + exchange.answer())
                 .collect(Collectors.joining("\n\n"));
     }
 }
