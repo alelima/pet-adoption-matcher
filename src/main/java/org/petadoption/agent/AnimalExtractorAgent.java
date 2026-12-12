@@ -1,6 +1,9 @@
 package org.petadoption.agent;
 
+import org.petadoption.domain.Age;
 import org.petadoption.domain.AnimalProfile;
+import org.petadoption.guardrail.EvidenceCoherence;
+import org.petadoption.rules.AgeClassifier;
 import org.petadoption.guardrail.EvidenceVerifier;
 import org.petadoption.domain.Limit;
 import org.slf4j.Logger;
@@ -55,7 +58,7 @@ public class AnimalExtractorAgent {
         if (profile == null) {
             throw new IllegalStateException("Extrator não devolveu um perfil válido para " + id);
         }
-        return verifyEvidence(normalizeLimits(profile.withId(id)), sheet);
+        return verifyEvidence(classifyAge(normalizeLimits(profile.withId(id))), sheet);
     }
 
     /**
@@ -82,6 +85,21 @@ public class AnimalExtractorAgent {
     }
 
     /**
+     * The model reads the age off the text; code turns it into an AgeGroup. An age outside
+     * 0-30 years is treated like an absurd limit: downgraded to UNKNOWN, with a warning.
+     */
+    private AnimalProfile classifyAge(AnimalProfile p) {
+        Age age = p.age();
+        if (age == null || age.status() == null || !age.isKnown()) {
+            age = Age.UNKNOWN;
+        } else if (age.months() < 0 || age.months() > 360) {
+            log.warn("[{}] age com valor fora da faixa 0-360 meses ({}): tratado como UNKNOWN", p.id(), age.months());
+            age = Age.UNKNOWN;
+        }
+        return p.withAge(age, AgeClassifier.classify(p.species(), age));
+    }
+
+    /**
      * Deterministic guardrail: every quote must appear verbatim in the profile text (see
      * EvidenceVerifier). On the animal side no field is mandatory: UNKNOWN is legitimate
      * and has no quote, and the rules never rule out a pair on UNKNOWN.
@@ -89,6 +107,10 @@ public class AnimalExtractorAgent {
     private AnimalProfile verifyEvidence(AnimalProfile p, String sheet) {
         var result = verifier.verify(p.evidence(), sheet, Set.of());
         result.problems().forEach(problem -> log.warn("[{}] {}", p.id(), problem));
-        return p.withEvidence(result.valid());
+        AnimalProfile verified = p.withEvidence(result.valid());
+        // Only quotes that exist in the source count when checking coherence.
+        EvidenceCoherence.check(verified, verified.evidence())
+                .forEach(problem -> log.warn("[{}] {}", p.id(), problem));
+        return verified;
     }
 }

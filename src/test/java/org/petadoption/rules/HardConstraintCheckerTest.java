@@ -21,7 +21,7 @@ class HardConstraintCheckerTest {
     }
 
     private static AnimalProfile cat(Compat dogs, Limit minKidsAge, Limit maxHoursAlone) {
-        return new AnimalProfile("minou", "Minou", Species.CAT, AgeGroup.ADULT, Size.MEDIUM,
+        return new AnimalProfile("minou", "Minou", Species.CAT, Age.ofYears(7), AgeGroup.ADULT, Size.MEDIUM,
                 EnergyLevel.LOW, Compat.YES, minKidsAge, dogs, Compat.UNKNOWN, Compat.YES,
                 Compat.NO, maxHoursAlone, List.of(), List.of(), List.of(), List.of(), "fr");
     }
