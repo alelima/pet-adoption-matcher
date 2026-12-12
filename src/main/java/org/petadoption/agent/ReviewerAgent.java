@@ -15,12 +15,12 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Agente 4: (ficha, perfis, avaliação) → Review.
+ * Agent 4: (sources, profiles, assessment) → Review.
  *
- * Diferença importante em relação ao Matcher: o Revisor recebe as FONTES ORIGINAIS dos dois
- * lados (a ficha do animal e a transcrição da entrevista), não só os perfis extraídos. Ele é o
- * único agente que consegue comparar o trabalho dos outros com a fonte da verdade, e por isso
- * pode pegar erros dos dois extratores também.
+ * Key difference from the Matcher: the Reviewer receives the ORIGINAL SOURCES of both sides
+ * (the animal profile text and the interview transcript), not just the extracted profiles.
+ * It is the only agent that can check the others' work against the source of truth, so it
+ * can also catch mistakes made by both extractors.
  */
 @Component
 public class ReviewerAgent {
@@ -39,9 +39,9 @@ public class ReviewerAgent {
     }
 
     /**
-     * @param sheet          ficha original do animal (fonte da verdade do animal)
-     * @param adopterSource  transcrição da entrevista (fonte da verdade do adotante), ou um aviso
-     *                       de que o perfil foi escrito à mão
+     * @param sheet          original animal profile text (source of truth for the animal)
+     * @param adopterSource  interview transcript (source of truth for the adopter), or a note
+     *                       saying the profile was written by hand
      */
     public Review review(String sheet, String adopterSource, AnimalProfile animal, AdopterProfile adopter,
                          MatchAssessment assessment) {

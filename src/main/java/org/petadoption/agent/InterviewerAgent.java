@@ -13,16 +13,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Agente 3: conversa com o adotante e produz um AdopterProfile.
+ * Agent 3: talks with the adopter to gather what an AdopterProfile needs.
  *
- * É o primeiro agente com várias rodadas, mas continua SEM memória própria: a cada turno
- * recebe a transcrição inteira, montada pelo orquestrador. O estado da conversa é um dado
- * explícito (List<Exchange>), não um histórico escondido dentro do framework. Isso facilita
- * depurar, auditar, filtrar (o guardrail roda antes de entrar na transcrição) e testar.
+ * It is the first multi-turn agent, but it still has NO memory of its own: on every turn it
+ * receives the whole transcript, built by the orchestrator. Conversation state is explicit
+ * data (List<Exchange>), not a history hidden inside the framework. That makes it easier to
+ * debug, audit, filter (the guardrail runs before anything enters the transcript) and test.
  *
- * Só conduz a conversa. Extrair o perfil da transcrição é outro papel, com outro modelo
- * (AdopterExtractorAgent): conversar pede rapidez, extrair pede precisão. Aprendemos isso
- * quando o modelo pequeno transformou a cadela Luna num gato.
+ * It only runs the conversation. Extracting the profile from the transcript is a different
+ * role with a different model (AdopterExtractorAgent): talking needs speed, extracting needs
+ * accuracy. We learned this when the small model turned Luna the dog into a cat.
  */
 @Component
 public class InterviewerAgent {

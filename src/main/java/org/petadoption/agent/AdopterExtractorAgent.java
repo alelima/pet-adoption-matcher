@@ -12,10 +12,10 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Transcrição da entrevista → AdopterProfile (com evidências).
+ * Interview transcript → AdopterProfile (with evidence).
  *
- * É o "irmão" do AnimalExtractorAgent do lado do adotante, e usa por padrão o modelo de
- * julgamento (petadoption.agents.adopter-extractor.model vazio = modelo padrão, qwen3.8).
+ * The adopter-side "sibling" of AnimalExtractorAgent. By default it uses the judgment model
+ * (empty petadoption.agents.adopter-extractor.model = provider default, qwen3.8).
  */
 @Component
 public class AdopterExtractorAgent {

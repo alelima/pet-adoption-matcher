@@ -1,4 +1,4 @@
 package org.petadoption.interview;
 
-/** Uma pergunta e a resposta (já filtrada pelo guardrail). */
+/** A question and its answer (already filtered by the guardrail). */
 public record Exchange(String question, String answer) {}

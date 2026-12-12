@@ -9,11 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ferramenta de TESTE, não de produto: um LLM que interpreta um adotante fictício a partir de
- * uma descrição de persona. Permite testar o Entrevistador sem um humano digitando, e com
- * respostas que se adaptam à ordem das perguntas (o que um roteiro fixo não faria).
+ * A TEST tool, not a product feature: an LLM that role-plays a fictional adopter from a
+ * persona description. It lets us test the Interviewer without a human typing, with answers
+ * that adapt to the order of the questions (which a fixed script couldn't do).
  *
- * Este agente tem memória: guarda o que já respondeu, para manter a persona coerente.
+ * This agent has memory: it keeps what it already answered, so the persona stays consistent.
  */
 @Component
 public class PersonaSimulatorAgent {

@@ -1,4 +1,4 @@
 package org.petadoption.domain;
 
-/** Trecho literal da ficha que justifica o valor de um campo. */
+/** A verbatim excerpt from the source that justifies a field's value. */
 public record Evidence(String field, String quote) {}

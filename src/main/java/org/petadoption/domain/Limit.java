@@ -4,12 +4,12 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.petadoption.domain.Enums.LimitStatus;
 
 /**
- * Um limite numérico com estado explícito.
+ * A numeric limit with an explicit state.
  *
- * {@code value} só tem significado quando {@code status == LIMITED}. Nos outros estados
- * ele é ignorado (e normalizado para 0). Assim o schema pode exigir um inteiro, como a
- * saída estruturada nativa exige, sem que o modelo seja forçado a "inventar" um limite:
- * o "não sei" fica no enum, onde é uma resposta legítima.
+ * {@code value} only means something when {@code status == LIMITED}. In the other states it
+ * is ignored (and normalized to 0). This way the schema can require an integer, as native
+ * structured output does, without forcing the model to "invent" a limit: "I don't know"
+ * lives in the enum, where it is a legitimate answer.
  */
 public record Limit(LimitStatus status, int value) {
 
@@ -20,21 +20,21 @@ public record Limit(LimitStatus status, int value) {
         return new Limit(LimitStatus.LIMITED, value);
     }
 
-    @JsonIgnore   // sem isso o Jackson vê um getter "isX" e grava um campo extra "limited" no contrato
+    @JsonIgnore   // without this, Jackson sees an "isX" getter and writes an extra "limited" field into the contract
     public boolean isLimited() {
         return status == LimitStatus.LIMITED;
     }
 
     /**
-     * Valor efetivo para uma restrição de MÁXIMO (ex.: horas sozinho).
-     * Sem limite = +∞, o elemento neutro: nunca elimina. UNKNOWN também não elimina,
-     * mas quem chama deve transformá-lo em pergunta ao abrigo.
+     * Effective value for a MAXIMUM constraint (e.g. hours alone).
+     * No limit = +∞, the neutral element: it never rules anything out. UNKNOWN doesn't
+     * either, but the caller should turn it into a question for the shelter.
      */
     public int asMaximum() {
         return isLimited() ? value : Integer.MAX_VALUE;
     }
 
-    /** Valor efetivo para uma restrição de MÍNIMO (ex.: idade das crianças). Sem limite = 0. */
+    /** Effective value for a MINIMUM constraint (e.g. children's age). No limit = 0. */
     public int asMinimum() {
         return isLimited() ? value : 0;
     }

@@ -15,13 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Regras eliminatórias, em código puro.
+ * Hard-constraint rules, in plain code.
  *
- * Por que não pedir isso ao LLM? Porque são fatos comparáveis ("NO" contra "tem um cão"):
- * um if é determinístico, grátis, testável e auditável. O LLM só entra onde há julgamento.
+ * Why not ask the LLM? Because these are comparable facts ("NO" vs. "has a dog"): an if is
+ * deterministic, free, testable and auditable. The LLM only steps in where judgment is needed.
  *
- * Regra de ouro: só elimina com informação explícita. UNKNOWN nunca elimina;
- * vira pergunta para o abrigo (ver {@link #openQuestions}).
+ * Golden rule: only rule out on explicit information. UNKNOWN never rules out a pair;
+ * it becomes a question for the shelter (see {@link #openQuestions}).
  */
 public class HardConstraintChecker {
 
@@ -62,7 +62,7 @@ public class HardConstraintChecker {
             out.add(rule("NOT_OK_APARTMENT", "O animal não se adapta a apartamento; moradia: " + p.housing()));
         }
 
-        // asMaximum(): LIMITED → o valor; UNLIMITED e UNKNOWN → +∞ (nunca elimina).
+        // asMaximum(): LIMITED → the value; UNLIMITED and UNKNOWN → +∞ (never rules out).
         Limit maxAlone = limitOrUnknown(a.maxHoursAlone());
         if (p.hoursAlonePerDay() > maxAlone.asMaximum()) {
             out.add(rule("TOO_MANY_HOURS_ALONE",
@@ -72,7 +72,7 @@ public class HardConstraintChecker {
         return out;
     }
 
-    /** Transforma lacunas da ficha (UNKNOWN) que importam para ESTE adotante em perguntas. */
+    /** Turns gaps in the profile (UNKNOWN) that matter for THIS adopter into questions. */
     public List<String> openQuestions(AnimalProfile a, AdopterProfile p) {
         List<String> q = new ArrayList<>();
         if (a.goodWithKids() == Compat.UNKNOWN && !nullSafe(p.kidsAges()).isEmpty()) {
@@ -94,15 +94,15 @@ public class HardConstraintChecker {
             q.add("A ficha não diz se há idade mínima para as crianças; o adotante tem crianças de %s."
                     .formatted(p.kidsAges()));
         }
-        // UNKNOWN não elimina, mas também não é "tudo bem": vira pergunta.
-        // Só perguntamos a partir de 6h para não encher o abrigo de perguntas triviais.
+        // UNKNOWN doesn't rule out, but it isn't "fine" either: it becomes a question.
+        // We only ask from 6h up, so the shelter isn't flooded with trivial questions.
         if (limitOrUnknown(a.maxHoursAlone()).status() == LimitStatus.UNKNOWN && p.hoursAlonePerDay() >= 6) {
             q.add("%s tolera ficar %dh sozinho por dia?".formatted(a.name(), p.hoursAlonePerDay()));
         }
         return q;
     }
 
-    /** Um perfil antigo ou incompleto sem o campo conta como "não sei", nunca como "sem limite". */
+    /** An old or incomplete profile missing the field counts as "don't know", never as "no limit". */
     private static Limit limitOrUnknown(Limit l) {
         return l == null ? Limit.UNKNOWN : l;
     }

@@ -35,7 +35,7 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- Sem web: é uma aplicação de linha de comando -->
+        <!-- No web server: this is a command-line application -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
@@ -45,7 +45,7 @@
             <artifactId>spring-boot-starter-json</artifactId>
         </dependency>
 
-        <!-- Provedores de modelo: o perfil Spring escolhe qual ChatModel é usado -->
+        <!-- Model providers: the Spring profile picks which ChatModel is used -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-ollama</artifactId>

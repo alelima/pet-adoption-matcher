@@ -2,6 +2,6 @@ package org.petadoption.domain;
 
 import java.util.List;
 
-/** Uma rodada do loop de crítica, guardada para auditoria: o abrigo vê o que mudou e por quê. */
+/** One round of the critique loop, kept for auditing: the shelter sees what changed and why. */
 public record ReviewRound(int round, int adopterFitsAnimalScore, int animalFitsAdopterScore,
                           List<ReviewIssue> issues) {}

@@ -14,14 +14,14 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 
 /**
- * Agente 2: (AnimalProfile, AdopterProfile) → avaliação nos dois sentidos.
+ * Agent 2: (AnimalProfile, AdopterProfile) → two-way assessment.
  *
- * O LLM NÃO devolve um MatchResult inteiro: só a parte que exige julgamento.
- * Elegibilidade, nota final, perguntas e metadados são montados em código pela pipeline.
+ * The LLM does NOT return a whole MatchResult: only the part that needs judgment.
+ * Eligibility, final score, questions and metadata are assembled in code by the pipeline.
  *
- * Fase 2: o Matcher também sabe REVISAR. Ele continua sem memória: a "conversa" com o
- * Revisor é reconstruída a cada chamada, passando explicitamente a avaliação anterior e a
- * crítica. O contexto é um dado que o orquestrador monta, não um histórico escondido.
+ * Phase 2: the Matcher can also REVISE. It is still stateless: the "conversation" with the
+ * Reviewer is rebuilt on every call by explicitly passing the previous assessment and the
+ * critique. Context is data the orchestrator assembles, not a hidden history.
  */
 @Component
 public class MatcherAgent {
@@ -39,12 +39,12 @@ public class MatcherAgent {
         this.systemPrompt = Agents.prompt(prompt, language);
     }
 
-    /** Primeira avaliação. */
+    /** First assessment. */
     public MatchAssessment assess(AnimalProfile animal, AdopterProfile adopter) {
         return call(animal, adopter, "");
     }
 
-    /** Nova avaliação, levando em conta a anterior e a crítica do Revisor. */
+    /** New assessment, taking the previous one and the Reviewer's critique into account. */
     public MatchAssessment revise(AnimalProfile animal, AdopterProfile adopter,
                                   MatchAssessment previous, Review critique) {
         String extra = """
@@ -69,7 +69,7 @@ public class MatcherAgent {
     }
 
     private MatchAssessment call(AnimalProfile animal, AdopterProfile adopter, String extra) {
-        // Mandamos os perfis SEM as evidências: o Matcher não precisa delas e economizamos tokens.
+        // Profiles are sent WITHOUT evidence: the Matcher doesn't need it, and it saves tokens.
         String animalJson = json.writeValueAsString(withoutEvidence(animal));
         String adopterJson = json.writeValueAsString(adopter.withEvidence(null));
 
@@ -79,7 +79,7 @@ public class MatcherAgent {
                         .param("animal", animalJson)
                         .param("adopter", adopterJson)
                         .param("extra", extra))
-                .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)   // ver AnimalExtractorAgent
+                .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)   // see AnimalExtractorAgent
                 .call()
                 .responseEntity(MatchAssessment.class);
 

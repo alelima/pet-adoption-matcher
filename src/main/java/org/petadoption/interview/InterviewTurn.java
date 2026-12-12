@@ -4,5 +4,5 @@ import org.petadoption.domain.Enums.InterviewTopic;
 
 import java.util.List;
 
-/** Contrato de saída do Entrevistador a cada turno. */
+/** The Interviewer's output contract for each turn. */
 public record InterviewTurn(List<InterviewTopic> coveredTopics, String nextQuestion) {}

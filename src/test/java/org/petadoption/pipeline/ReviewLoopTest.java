@@ -13,8 +13,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A ORQUESTRAÇÃO testada sem LLM: agentes "roteirizados" devolvem respostas fixas.
- * Testamos o comportamento do loop (quantas voltas, roteamento, teto), não a qualidade do modelo.
+ * The ORCHESTRATION tested without an LLM: "scripted" agents return fixed answers.
+ * We test the loop's behavior (how many rounds, routing, cap), not the model's quality.
  */
 class ReviewLoopTest {
 
@@ -31,7 +31,7 @@ class ReviewLoopTest {
         return new Review(List.of(new ReviewIssue(type, severity, "detalhe")), "corrija");
     }
 
-    /** Matcher roteirizado: devolve notas 60, 70, 80... e conta as chamadas. */
+    /** Scripted Matcher: returns scores 60, 70, 80... and counts the calls. */
     private static class ScriptedMatcher implements ReviewLoop.Assessor {
         int calls = 0;
         Review lastCritique;
@@ -61,7 +61,7 @@ class ReviewLoopTest {
         var critique = issue(IssueType.HALLUCINATION, Severity.HIGH);
         var out = new ReviewLoop(2).run(matcher, scriptedReviewer(critique, ok()));
         assertThat(matcher.calls).isEqualTo(2);
-        assertThat(matcher.lastCritique).isSameAs(critique);   // o contexto chegou ao Matcher
+        assertThat(matcher.lastCritique).isSameAs(critique);   // the context reached the Matcher
         assertThat(out.status()).isEqualTo(ReviewStatus.APPROVED_AFTER_REVISION);
         assertThat(out.assessment().adopterFitsAnimal().score()).isEqualTo(70);
     }
@@ -87,8 +87,8 @@ class ReviewLoopTest {
     void endlessDisagreementStopsAtTheCeiling() {
         var matcher = new ScriptedMatcher();
         var high = issue(IssueType.SCORE_INCONSISTENT, Severity.HIGH);
-        var out = new ReviewLoop(2).run(matcher, a -> high);   // o Revisor nunca fica satisfeito
-        assertThat(matcher.calls).isEqualTo(3);                // 1 avaliação + 2 revisões
+        var out = new ReviewLoop(2).run(matcher, a -> high);   // the Reviewer is never satisfied
+        assertThat(matcher.calls).isEqualTo(3);                // 1 assessment + 2 revisions
         assertThat(out.status()).isEqualTo(ReviewStatus.UNRESOLVED);
         assertThat(out.history()).hasSize(3);
     }
