@@ -75,7 +75,7 @@ public class MatcherAgent {
 
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(u -> u.text("Animal:\n{animal}\n\nAdotante:\n{adopter}{extra}")
+                .user(user -> user.text("Animal:\n{animal}\n\nAdotante:\n{adopter}{extra}")
                         .param("animal", animalJson)
                         .param("adopter", adopterJson)
                         .param("extra", extra))
@@ -86,15 +86,15 @@ public class MatcherAgent {
         AgentTelemetry.log(extra.isEmpty() ? "matcher" : "matcher-revise",
                 animal.id() + "×" + adopter.id(), response.response());
 
-        MatchAssessment a = response.entity();
-        if (a == null || a.adopterFitsAnimal() == null || a.animalFitsAdopter() == null) {
-            throw new IllegalStateException("Matcher devolveu avaliação incompleta para "
+        MatchAssessment assessment = response.entity();
+        if (assessment == null || assessment.adopterFitsAnimal() == null || assessment.animalFitsAdopter() == null) {
+            throw new IllegalStateException("Matcher returned an incomplete assessment for "
                     + animal.id() + "×" + adopter.id());
         }
-        return a;
+        return assessment;
     }
 
-    private static AnimalProfile withoutEvidence(AnimalProfile p) {
-        return p.withEvidence(null);
+    private static AnimalProfile withoutEvidence(AnimalProfile animal) {
+        return animal.withEvidence(null);
     }
 }

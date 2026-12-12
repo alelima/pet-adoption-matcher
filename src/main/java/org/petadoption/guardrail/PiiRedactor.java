@@ -41,11 +41,11 @@ public final class PiiRedactor {
         if (input == null) return new Result("", List.of());
         String text = input;
         List<String> found = new ArrayList<>();
-        for (Rule r : RULES) {
-            var m = r.pattern().matcher(text);
-            if (m.find()) {
-                found.add(r.kind());
-                text = m.replaceAll("[" + r.kind() + " REMOVIDO]");
+        for (Rule rule : RULES) {
+            var matcher = rule.pattern().matcher(text);
+            if (matcher.find()) {
+                found.add(rule.kind());
+                text = matcher.replaceAll("[" + rule.kind() + " REMOVIDO]");
             }
         }
         return new Result(text, List.copyOf(found));

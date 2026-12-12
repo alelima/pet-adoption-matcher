@@ -20,25 +20,25 @@ class EvidenceVerifierTest {
 
     @Test
     void quoteMatchesIgnoringCaseAndPunctuation() {
-        var r = verifier.verify(List.of(new Evidence("currentPets", "TENHO UMA CADELA chamada Luna")),
+        var result = verifier.verify(List.of(new Evidence("currentPets", "TENHO UMA CADELA chamada Luna")),
                 TRANSCRIPT, Set.of("currentPets"));
-        assertThat(r.valid()).hasSize(1);
-        assertThat(r.problems()).isEmpty();
+        assertThat(result.valid()).hasSize(1);
+        assertThat(result.problems()).isEmpty();
     }
 
     @Test
     void fabricatedQuoteIsRemovedAndReported() {
-        var r = verifier.verify(List.of(new Evidence("currentPets", "tenho uma gata chamada Luna")),
+        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma gata chamada Luna")),
                 TRANSCRIPT, Set.of());
-        assertThat(r.valid()).isEmpty();
-        assertThat(r.problems()).singleElement().asString().contains("não encontrada");
+        assertThat(result.valid()).isEmpty();
+        assertThat(result.problems()).singleElement().asString().contains("not found");
     }
 
     @Test
     void criticalFieldWithoutEvidenceIsReported() {
-        var r = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
+        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
                 TRANSCRIPT, Set.of("currentPets", "wantedSpecies"));
-        assertThat(r.problems()).containsExactly("campo crítico sem evidência na fonte: wantedSpecies");
+        assertThat(result.problems()).containsExactly("critical field without evidence in the source: wantedSpecies");
     }
 
     /**
@@ -49,8 +49,8 @@ class EvidenceVerifierTest {
      */
     @Test
     void doesNotCatchAWrongValueBackedByARealQuote() {
-        var r = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
+        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
                 TRANSCRIPT, Set.of("currentPets"));
-        assertThat(r.problems()).isEmpty();
+        assertThat(result.problems()).isEmpty();
     }
 }

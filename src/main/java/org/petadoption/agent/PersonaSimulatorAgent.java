@@ -46,8 +46,8 @@ public class PersonaSimulatorAgent {
             String context = history.isEmpty() ? "" : "Suas respostas anteriores:\n" + String.join("\n", history) + "\n\n";
             var response = chat.prompt()
                     .system(system)
-                    .user(u -> u.text("{context}Pergunta do entrevistador: {q}")
-                            .param("context", context).param("q", question))
+                    .user(user -> user.text("{context}Pergunta do entrevistador: {question}")
+                            .param("context", context).param("question", question))
                     .call()
                     .chatResponse();
             AgentTelemetry.log("persona", "answer-" + history.size(), response);

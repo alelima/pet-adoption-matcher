@@ -49,99 +49,99 @@ public class MatchCommand implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         if (args.length == 0) {
-            System.out.println("Uso: extract [--force] | match <adotanteId> | interview <adotanteId> [--simulate <persona.txt>]");
+            System.out.println("Usage: extract [--force] | match <adopterId> | interview <adopterId> [--simulate <persona.txt>]");
             return;
         }
         switch (args[0]) {
             case "extract" -> pipeline.extractAll(Arrays.asList(args).contains("--force"));
             case "match" -> {
-                if (args.length < 2) throw new IllegalArgumentException("Informe o id do adotante");
+                if (args.length < 2) throw new IllegalArgumentException("Missing adopter id");
                 print(args[1], pipeline.matchAdopter(args[1]));
             }
             case "interview" -> {
-                if (args.length < 2) throw new IllegalArgumentException("Informe o id do adotante");
+                if (args.length < 2) throw new IllegalArgumentException("Missing adopter id");
                 runInterview(args[1], Arrays.asList(args));
             }
-            default -> System.out.println("Comando desconhecido: " + args[0]);
+            default -> System.out.println("Unknown command: " + args[0]);
         }
     }
 
     private void runInterview(String id, List<String> args) throws Exception {
-        int i = args.indexOf("--simulate");
-        boolean simulated = i >= 0;
+        int simulateIndex = args.indexOf("--simulate");
+        boolean simulated = simulateIndex >= 0;
         var stdin = new BufferedReader(new InputStreamReader(System.in));
 
         Respondent respondent;
         if (simulated) {
-            String persona = Files.readString(Path.of(args.get(i + 1)));
+            String persona = Files.readString(Path.of(args.get(simulateIndex + 1)));
             Respondent llm = simulator.respondentFor(persona);
-            respondent = q -> {
-                String a = llm.answer(q);
-                System.out.println("\n🐾 " + q + "\n🙂 " + a);
-                return a;
+            respondent = question -> {
+                String answer = llm.answer(question);
+                System.out.println("\n🐾 " + question + "\n🙂 " + answer);
+                return answer;
             };
         } else {
-            respondent = q -> {
-                System.out.print("\n🐾 " + q + "\n> ");
-                try { return stdin.readLine(); } catch (IOException e) { return null; }
+            respondent = question -> {
+                System.out.print("\n🐾 " + question + "\n> ");
+                try { return stdin.readLine(); } catch (IOException exception) { return null; }
             };
         }
 
-        InterviewSession.Outcome out = interview.run(id, respondent);
+        InterviewSession.Outcome outcome = interview.run(id, respondent);
 
-        System.out.println("\n=== Perfil extraído ===\n" + json.writerWithDefaultPrettyPrinter().writeValueAsString(out.profile()));
-        if (!out.missingTopics().isEmpty()) {
-            System.out.println("⚠ Assuntos não cobertos (campos possivelmente errados): " + out.missingTopics());
+        System.out.println("\n=== Extracted profile ===\n" + json.writerWithDefaultPrettyPrinter().writeValueAsString(outcome.profile()));
+        if (!outcome.missingTopics().isEmpty()) {
+            System.out.println("⚠ Topics not covered (these fields may be wrong): " + outcome.missingTopics());
         }
-        if (!out.evidenceProblems().isEmpty()) {
-            System.out.println("⚠ Problemas de evidência (confira estes campos antes de salvar):");
-            out.evidenceProblems().forEach(pr -> System.out.println("   - " + pr));
+        if (!outcome.evidenceProblems().isEmpty()) {
+            System.out.println("⚠ Evidence problems (check these fields before saving):");
+            outcome.evidenceProblems().forEach(problem -> System.out.println("   - " + problem));
         }
-        if (!out.redactions().isEmpty()) {
-            System.out.println("🔒 Dados pessoais removidos antes de chegar ao modelo: " + out.redactions());
+        if (!outcome.redactions().isEmpty()) {
+            System.out.println("🔒 Personal data removed before reaching the model: " + outcome.redactions());
         }
 
         // Human in the loop: nothing is saved without confirmation. In a simulation the persona
         // is fictional and there is no human to confirm, so we save and warn.
         boolean save;
         if (simulated) {
-            System.out.println("(simulação: salvo sem confirmação humana; revise o arquivo)");
+            System.out.println("(simulation: saved without human confirmation; review the file)");
             save = true;
         } else {
-            System.out.print("\nSalvar este perfil? (s/n) ");
-            save = "s".equalsIgnoreCase(String.valueOf(stdin.readLine()).trim());
+            System.out.print("\nSave this profile? (y/n) ");
+            save = "y".equalsIgnoreCase(String.valueOf(stdin.readLine()).trim());
         }
-        if (!save) { System.out.println("Descartado."); return; }
+        if (!save) { System.out.println("Discarded."); return; }
 
         Files.createDirectories(dataDir.resolve("interviews"));
-        json.writerWithDefaultPrettyPrinter().writeValue(dataDir.resolve("adopters/" + id + ".json").toFile(), out.profile());
+        json.writerWithDefaultPrettyPrinter().writeValue(dataDir.resolve("adopters/" + id + ".json").toFile(), outcome.profile());
         // The saved transcript is already the version filtered by the guardrail.
-        Files.writeString(dataDir.resolve("interviews/" + id + ".txt"), InterviewerAgent.format(out.transcript()));
-        System.out.println("Salvo em data/adopters/" + id + ".json (transcrição em data/interviews/" + id + ".txt)");
+        Files.writeString(dataDir.resolve("interviews/" + id + ".txt"), InterviewerAgent.format(outcome.transcript()));
+        System.out.println("Saved to data/adopters/" + id + ".json (transcript in data/interviews/" + id + ".txt)");
     }
 
     private static void print(String adopterId, List<MatchResult> results) {
-        System.out.println("\n=== Ranking para " + adopterId + " (apoio à decisão; quem decide é o abrigo) ===\n");
-        int pos = 1;
-        for (MatchResult r : results) {
-            if (r.eligible()) {
-                System.out.printf("%d. %-10s nota %3d  (lar→animal %d | animal→adotante %d)%n",
-                        pos++, r.animalId(), r.overallScore(),
-                        r.adopterFitsAnimal().score(), r.animalFitsAdopter().score());
-                System.out.println("   Lar → animal:      " + r.adopterFitsAnimal().justification());
-                System.out.println("   Animal → adotante: " + r.animalFitsAdopter().justification());
-                r.adopterFitsAnimal().concerns().forEach(c -> System.out.println("   ⚠ " + c));
-                System.out.println("   Revisão: " + r.reviewStatus() + " em " + r.reviewHistory().size() + " rodada(s)");
-                r.reviewHistory().forEach(round -> round.issues().forEach(i ->
-                        System.out.printf("     r%d [%s/%s] %s%n", round.round(), i.type(), i.severity(), i.detail())));
-                r.flagsForHuman().forEach(f -> System.out.println("   🚩 " + f));
+        System.out.println("\n=== Ranking for " + adopterId + " (decision support: the shelter decides) ===\n");
+        int position = 1;
+        for (MatchResult result : results) {
+            if (result.eligible()) {
+                System.out.printf("%d. %-10s score %3d  (home→animal %d | animal→adopter %d)%n",
+                        position++, result.animalId(), result.overallScore(),
+                        result.adopterFitsAnimal().score(), result.animalFitsAdopter().score());
+                System.out.println("   Home → animal:    " + result.adopterFitsAnimal().justification());
+                System.out.println("   Animal → adopter: " + result.animalFitsAdopter().justification());
+                result.adopterFitsAnimal().concerns().forEach(concern -> System.out.println("   ⚠ " + concern));
+                System.out.println("   Review: " + result.reviewStatus() + " in " + result.reviewHistory().size() + " round(s)");
+                result.reviewHistory().forEach(round -> round.issues().forEach(issue ->
+                        System.out.printf("     r%d [%s/%s] %s%n", round.round(), issue.type(), issue.severity(), issue.detail())));
+                result.flagsForHuman().forEach(flag -> System.out.println("   🚩 " + flag));
             } else {
-                System.out.printf("✗ %-10s ELIMINADO%n", r.animalId());
-                for (Dealbreaker d : r.dealbreakers()) {
-                    System.out.printf("   %s: %s%n", d.rule(), d.detail());
+                System.out.printf("✗ %-10s RULED OUT%n", result.animalId());
+                for (Dealbreaker dealbreaker : result.dealbreakers()) {
+                    System.out.printf("   %s: %s%n", dealbreaker.rule(), dealbreaker.detail());
                 }
             }
-            r.openQuestions().forEach(q -> System.out.println("   ? " + q));
+            result.openQuestions().forEach(question -> System.out.println("   ? " + question));
             System.out.println();
         }
     }

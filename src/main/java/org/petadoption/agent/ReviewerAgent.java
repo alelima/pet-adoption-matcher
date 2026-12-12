@@ -47,7 +47,7 @@ public class ReviewerAgent {
                          MatchAssessment assessment) {
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(u -> u.text("""
+                .user(user -> user.text("""
                                 FICHA ORIGINAL:
                                 {sheet}
 
@@ -73,9 +73,9 @@ public class ReviewerAgent {
 
         AgentTelemetry.log("reviewer", animal.id() + "×" + adopter.id(), response.response());
 
-        Review r = response.entity();
-        if (r == null) throw new IllegalStateException("Revisor não devolveu uma revisão válida");
-        return new Review(r.issues() == null ? List.of() : r.issues(),
-                r.feedbackForMatcher() == null ? "" : r.feedbackForMatcher());
+        Review review = response.entity();
+        if (review == null) throw new IllegalStateException("Reviewer returned no valid review");
+        return new Review(review.issues() == null ? List.of() : review.issues(),
+                review.feedbackForMatcher() == null ? "" : review.feedbackForMatcher());
     }
 }

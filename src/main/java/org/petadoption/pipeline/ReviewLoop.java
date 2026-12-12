@@ -57,19 +57,19 @@ public class ReviewLoop {
                     current.animalFitsAdopter().score(), review.issues()));
 
             review.issues().stream()
-                    .filter(i -> i.type() == IssueType.EXTRACTION_ERROR)
-                    .forEach(i -> flags.add("Possível erro de extração: " + i.detail()));
+                    .filter(issue -> issue.type() == IssueType.EXTRACTION_ERROR)
+                    .forEach(issue -> flags.add("Possível erro de extração: " + issue.detail()));
 
             if (!needsRevision(review)) {
                 var status = round == 1 ? ReviewStatus.APPROVED : ReviewStatus.APPROVED_AFTER_REVISION;
                 return new Outcome(current, status, history, List.copyOf(flags));
             }
             if (round > maxRevisions) {
-                log.warn("limite de {} revisões atingido; resultado marcado como UNRESOLVED", maxRevisions);
+                log.warn("revision limit of {} reached; result marked UNRESOLVED", maxRevisions);
                 flags.add("O Revisor ainda aponta problemas graves após " + maxRevisions + " revisões.");
                 return new Outcome(current, ReviewStatus.UNRESOLVED, history, List.copyOf(flags));
             }
-            log.info("rodada {}: Revisor apontou {} problema(s) grave(s); devolvendo ao Matcher",
+            log.info("round {}: Reviewer reported {} high-severity issue(s); sending back to the Matcher",
                     round, matcherFixable(review).size());
             current = matcher.assess(current, review);
         }
@@ -81,7 +81,7 @@ public class ReviewLoop {
 
     private static List<ReviewIssue> matcherFixable(Review review) {
         return review.issues().stream()
-                .filter(i -> i.severity() == Severity.HIGH && i.type() != IssueType.EXTRACTION_ERROR)
+                .filter(issue -> issue.severity() == Severity.HIGH && issue.type() != IssueType.EXTRACTION_ERROR)
                 .toList();
     }
 }
