@@ -2,6 +2,7 @@ package org.petadoption.guardrail;
 
 import org.petadoption.domain.Age;
 import org.petadoption.domain.Evidence;
+import org.petadoption.domain.Enums.LimitStatus;
 import org.petadoption.domain.Limit;
 
 import java.lang.reflect.RecordComponent;
@@ -34,9 +35,9 @@ public final class EvidenceCoherence {
         for (String field : evidence.stream().map(Evidence::field).distinct().toList()) {
             RecordComponent component = fields.get(field);
             if (component == null) {
-                problems.add("evidência com nome de campo desconhecido: \"" + field + "\"");
+                problems.add("evidence names an unknown field: \"" + field + "\"");
             } else if (isUnknown(read(component, profile))) {
-                problems.add("campo " + field + " tem citação, mas ficou UNKNOWN");
+                problems.add("field " + field + " has a quote but was left UNKNOWN");
             }
         }
         return problems;
@@ -44,9 +45,9 @@ public final class EvidenceCoherence {
 
     private static boolean isUnknown(Object value) {
         return switch (value) {
-            case Enum<?> e -> e.name().equals("UNKNOWN");
-            case Limit l -> l.status() == org.petadoption.domain.Enums.LimitStatus.UNKNOWN;
-            case Age a -> !a.isKnown();
+            case Enum<?> enumValue -> enumValue.name().equals("UNKNOWN");
+            case Limit limit -> limit.status() == LimitStatus.UNKNOWN;
+            case Age age -> !age.isKnown();
             case null, default -> false;
         };
     }
@@ -54,8 +55,8 @@ public final class EvidenceCoherence {
     private static Object read(RecordComponent component, Record profile) {
         try {
             return component.getAccessor().invoke(profile);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
         }
     }
 }

@@ -26,16 +26,16 @@ public final class AgeClassifier {
 
     public static AgeGroup classify(Species species, Age age) {
         if (age == null || !age.isKnown()) return AgeGroup.UNKNOWN;
-        Thresholds t = switch (species) {
+        Thresholds thresholds = switch (species) {
             case CAT -> CAT;
             case DOG -> DOG;
             case null, default -> null;   // no thresholds for rabbits and others yet
         };
-        if (t == null) return AgeGroup.UNKNOWN;
-        int m = age.months();
-        if (m < t.baby()) return AgeGroup.BABY;
-        if (m < t.young()) return AgeGroup.YOUNG;
-        if (m < t.adult()) return AgeGroup.ADULT;
+        if (thresholds == null) return AgeGroup.UNKNOWN;
+        int months = age.months();
+        if (months < thresholds.baby()) return AgeGroup.BABY;
+        if (months < thresholds.young()) return AgeGroup.YOUNG;
+        if (months < thresholds.adult()) return AgeGroup.ADULT;
         return AgeGroup.SENIOR;
     }
 }

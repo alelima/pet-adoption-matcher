@@ -21,22 +21,22 @@ class EvidenceCoherenceTest {
         // What happened to Minou: the model quoted the cats sentence and still answered UNKNOWN.
         var evidence = List.of(new Evidence("goodWithCats", "Il pourrait cohabiter avec un autre chat calme"));
         assertThat(EvidenceCoherence.check(minou(Compat.UNKNOWN, Age.ofYears(7)), evidence))
-                .containsExactly("campo goodWithCats tem citação, mas ficou UNKNOWN");
+                .containsExactly("field goodWithCats has a quote but was left UNKNOWN");
     }
 
     @Test
     void unknownFieldNameIsReported() {
         var evidence = List.of(new Evidence("cats", "Il pourrait cohabiter avec un autre chat calme"));
         assertThat(EvidenceCoherence.check(minou(Compat.YES, Age.ofYears(7)), evidence))
-                .containsExactly("evidência com nome de campo desconhecido: \"cats\"");
+                .containsExactly("evidence names an unknown field: \"cats\"");
     }
 
     @Test
     void limitAndAgeUnknownStatesAreRecognized() {
         var evidence = List.of(new Evidence("age", "environ 7 ans"), new Evidence("maxHoursAlone", "x"));
         assertThat(EvidenceCoherence.check(minou(Compat.YES, Age.UNKNOWN), evidence))
-                .containsExactly("campo age tem citação, mas ficou UNKNOWN",
-                        "campo maxHoursAlone tem citação, mas ficou UNKNOWN");
+                .containsExactly("field age has a quote but was left UNKNOWN",
+                        "field maxHoursAlone has a quote but was left UNKNOWN");
     }
 
     @Test
