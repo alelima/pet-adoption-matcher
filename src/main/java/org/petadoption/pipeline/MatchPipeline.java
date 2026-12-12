@@ -1,5 +1,6 @@
 package org.petadoption.pipeline;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.agent.AnimalExtractorAgent;
 import org.petadoption.agent.MatcherAgent;
 import org.petadoption.agent.ReviewerAgent;
@@ -44,19 +45,20 @@ public class MatchPipeline {
     private final MatcherAgent matcher;
     private final ReviewerAgent reviewer;
     private final ReviewLoop reviewLoop;
-    private final HardConstraintChecker rules = new HardConstraintChecker();
+    private final HardConstraintChecker rules;
     private final JsonMapper json;
     private final Path dataDir;
     private final String modelName;
 
     public MatchPipeline(AnimalExtractorAgent extractor, MatcherAgent matcher, ReviewerAgent reviewer,
-                         JsonMapper json, ChatModel chatModel,
+                         JsonMapper json, ChatModel chatModel, Messages messages,
                          @Value("${petadoption.data-dir}") Path dataDir,
                          @Value("${petadoption.review.max-revisions:2}") int maxRevisions) {
         this.extractor = extractor;
         this.matcher = matcher;
         this.reviewer = reviewer;
-        this.reviewLoop = new ReviewLoop(maxRevisions);
+        this.rules = new HardConstraintChecker(messages);
+        this.reviewLoop = new ReviewLoop(maxRevisions, messages);
         this.json = json;
         this.dataDir = dataDir;
         this.modelName = String.valueOf(chatModel.getDefaultOptions().getModel());
@@ -144,7 +146,7 @@ public class MatchPipeline {
         Path transcript = dataDir.resolve("interviews/" + adopterId + ".txt");
         try {
             return Files.exists(transcript) ? Files.readString(transcript)
-                    : "(não há transcrição: este perfil foi escrito à mão; trate-o como fonte)";
+                    : "(no transcript: this profile was written by hand; treat it as the source)";
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

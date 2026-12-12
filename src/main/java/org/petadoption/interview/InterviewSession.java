@@ -1,5 +1,6 @@
 package org.petadoption.interview;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.agent.AdopterExtractorAgent;
 import org.petadoption.agent.InterviewerAgent;
 import org.petadoption.domain.AdopterProfile;
@@ -29,8 +30,7 @@ public class InterviewSession {
 
     private static final Logger log = LoggerFactory.getLogger(InterviewSession.class);
 
-    static final String OPENING = "Olá! Obrigado pelo interesse em adotar. Para começar: você mora em "
-            + "casa, apartamento ou condomínio? E é próprio ou alugado?";
+    private final String opening;
 
     public record Outcome(AdopterProfile profile, List<Exchange> transcript,
                           Set<InterviewTopic> missingTopics, List<String> redactions,
@@ -46,18 +46,19 @@ public class InterviewSession {
     private final EvidenceVerifier verifier = new EvidenceVerifier();
     private final int maxTurns;
 
-    public InterviewSession(InterviewerAgent interviewer, AdopterExtractorAgent extractor,
+    public InterviewSession(InterviewerAgent interviewer, AdopterExtractorAgent extractor, Messages messages,
                             @Value("${petadoption.interview.max-turns:12}") int maxTurns) {
         this.interviewer = interviewer;
         this.extractor = extractor;
         this.maxTurns = maxTurns;
+        this.opening = messages.get("interview.opening");
     }
 
     public Outcome run(String adopterId, Respondent respondent) {
         List<Exchange> transcript = new ArrayList<>();
         Set<InterviewTopic> covered = EnumSet.noneOf(InterviewTopic.class);
         List<String> redactions = new ArrayList<>();
-        String question = OPENING;   // the opening is fixed: no LLM needed to say "hello"
+        String question = opening;   // the opening is fixed: no LLM needed to say "hello"
 
         for (int turn = 1; turn <= maxTurns; turn++) {
             String raw = respondent.answer(question);

@@ -14,7 +14,7 @@ class PiiRedactorTest {
                 + "Liga no (819) 555-1234 ou marc.test@example.com");
         assertThat(result.text())
                 .doesNotContain("123 rue King", "J1H 4A5", "555-1234", "marc.test@example.com")
-                .contains("[ADDRESS REMOVIDO]", "[POSTAL_CODE REMOVIDO]", "[PHONE REMOVIDO]", "[EMAIL REMOVIDO]");
+                .contains("[ADDRESS REMOVED]", "[POSTAL_CODE REMOVED]", "[PHONE REMOVED]", "[EMAIL REMOVED]");
         assertThat(result.found()).containsExactlyInAnyOrder("EMAIL", "PHONE", "POSTAL_CODE", "ADDRESS");
     }
 

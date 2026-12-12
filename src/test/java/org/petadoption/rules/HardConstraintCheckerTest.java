@@ -1,5 +1,6 @@
 package org.petadoption.rules;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.*;
 import org.petadoption.domain.Enums.*;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class HardConstraintCheckerTest {
 
-    private final HardConstraintChecker checker = new HardConstraintChecker();
+    private final HardConstraintChecker checker = new HardConstraintChecker(Messages.forTag("en"));
 
     private static AnimalProfile cat(Compat dogs, Limit minKidsAge) {
         return cat(dogs, minKidsAge, Limit.UNKNOWN);
