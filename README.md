@@ -1,59 +1,63 @@
 # pet-adoption-matcher
 
-Projeto de estudo de **sistemas multi-agentes com LLMs**, com um tema beneficente: apoiar abrigos de animais na triagem de candidaturas de adoção.
+[![CI](https://github.com/alelima/pet-adoption-matcher/actions/workflows/ci.yml/badge.svg)](https://github.com/alelima/pet-adoption-matcher/actions/workflows/ci.yml)
 
-> **Todos os dados deste repositório são fictícios**: fichas de animais, adotantes, personas, endereços e telefones.
+A study project on **LLM multi-agent systems**, with a charitable theme: helping animal shelters screen adoption applications.
 
-## A ideia
+> **All data in this repository is fictional**: animal profiles, adopters, personas, addresses and phone numbers.
 
-Já existem vários apps de "Tinder para adoção", em que o match é do humano com uma foto bonita. Os abrigos trabalham ao contrário: comportamentalistas analisam cada candidatura e pré-selecionam as famílias que combinam com as necessidades e a personalidade do animal. Essa triagem é manual e cara.
+## The idea
 
-Este projeto é uma ferramenta de **apoio à decisão** para o abrigo:
+There are already plenty of "Tinder for pet adoption" apps, where the match is between a human and a cute photo. Shelters work the other way around: behaviorists review each application and shortlist the families that fit the animal's needs and personality. That screening is manual and expensive.
 
-- faz o match **nos dois sentidos**: o lar atende às necessidades do animal, e o animal atende às expectativas do adotante;
-- entrega um resumo justificado, com as perguntas que o abrigo ainda precisa fazer;
-- **a decisão final é sempre humana.**
+This project is a **decision-support** tool for the shelter:
 
-## Arquitetura
+- it matches **in both directions**: does the home meet the animal's needs, and does the animal meet the adopter's expectations;
+- it delivers a justified summary, including the questions the shelter still needs to ask;
+- **the final decision is always human.**
+
+> The agents work in Portuguese (prompts, justifications) and read animal profiles written in French or English, as shelters in Québec publish them.
+
+## Architecture
 
 ```
-                    ┌──────────────── ENTREVISTA ────────────────┐
- adotante ─▶ guardrail de dados pessoais ─▶ transcrição ─▶ Entrevistador
-                    └── repete até cobrir 9 assuntos (teto: 12 turnos) ──┘
+                    ┌──────────────────── INTERVIEW ────────────────────┐
+ adopter ─▶ personal-data guardrail ─▶ transcript ─▶ Interviewer
+                    └─── repeats until 9 topics are covered (cap: 12 turns) ───┘
                                          │
                                          ▼
-                    Extrator de adotante ─▶ AdopterProfile ─▶ confirmação humana
+                    Adopter extractor ─▶ AdopterProfile ─▶ human confirmation
 
- ficha (FR/EN) ─▶ Extrator de fichas ─▶ AnimalProfile ─┐
-                                                        ├─▶ Regras eliminatórias (código)
-                             AdopterProfile ────────────┘            │
-                                                                     ▼
-                                     Matcher ⇄ Revisor (teto: 2 revisões)
-                                                                     │
-                                                                     ▼
-                                              MatchResult + alertas para o humano
+ animal profile (FR/EN) ─▶ Profile extractor ─▶ AnimalProfile ─┐
+                                                                ├─▶ Hard-constraint rules (code)
+                                  AdopterProfile ───────────────┘            │
+                                                                             ▼
+                                          Matcher ⇄ Reviewer (cap: 2 revisions)
+                                                                             │
+                                                                             ▼
+                                                  MatchResult + flags for a human
 ```
 
-| Agente | Entrada | Saída |
+| Agent | Input | Output |
 |---|---|---|
-| Extrator de fichas | ficha do animal em texto livre (FR/EN) | `AnimalProfile` com citações da ficha |
-| Entrevistador | transcrição até o momento | próxima pergunta + assuntos já cobertos |
-| Extrator de adotante | transcrição da entrevista | `AdopterProfile` com citações da transcrição |
-| Matcher | os dois perfis (e, se houver, a crítica do Revisor) | avaliação nos dois sentidos, com nota e justificativa |
-| Revisor | fontes originais + perfis + avaliação | lista de problemas, por tipo e gravidade |
+| Profile extractor | free-text animal profile (FR/EN) | `AnimalProfile` with quotes from the source |
+| Interviewer | the transcript so far | next question + topics already covered |
+| Adopter extractor | interview transcript | `AdopterProfile` with quotes from the transcript |
+| Matcher | both profiles (plus the Reviewer's critique, if any) | two-way assessment with scores and justification |
+| Reviewer | original sources + profiles + assessment | list of issues, by type and severity |
 
-## Princípios de design
+## Design principles
 
-1. **Nem tudo é agente.** Fatos comparáveis ("não aceita cães" contra "tem um cão") são verificados por código determinístico e testado. O LLM só entra onde há julgamento.
-2. **Contratos tipados entre agentes.** Records Java geram o JSON Schema enviado ao modelo, com saída estruturada nativa. Os estágios trocam arquivos JSON que podem ser inspecionados e corrigidos à mão.
-3. **"Não sei" é uma resposta válida.** `Compat` (`YES`/`NO`/`UNKNOWN`) e `Limit` (`LIMITED`/`UNLIMITED`/`UNKNOWN`) impedem que o modelo invente valores. Um campo desconhecido nunca elimina um par: vira uma pergunta para o abrigo.
-4. **Agentes sem memória, contexto explícito.** O orquestrador monta o contexto de cada chamada (a transcrição, ou a avaliação anterior mais a crítica). Nada fica escondido num histórico de conversa.
-5. **O LLM observa, o código decide.** O Revisor aponta problemas; o código decide se o trabalho volta ao Matcher ou vai para o humano, com um teto de revisões.
-6. **Guardrails determinísticos nas fronteiras.** Dados pessoais são removidos antes de chegar ao modelo. Toda citação de um extrator é conferida contra a fonte.
+1. **Not everything is an agent.** Comparable facts ("doesn't get along with dogs" vs. "has a dog") are checked by deterministic, tested code. The LLM is used only where judgment is needed.
+2. **Typed contracts between agents.** Java records generate the JSON Schema sent to the model, using native structured output. Stages exchange JSON files that can be inspected and fixed by hand.
+3. **"I don't know" is a valid answer.** `Compat` (`YES`/`NO`/`UNKNOWN`) and `Limit` (`LIMITED`/`UNLIMITED`/`UNKNOWN`) keep the model from inventing values. An unknown field never rules out a pair: it becomes a question for the shelter.
+4. **Stateless agents, explicit context.** The orchestrator builds the context of each call (the transcript, or the previous assessment plus the critique). Nothing is hidden in a conversation history.
+5. **The LLM observes, the code decides.** The Reviewer points out issues; the code decides whether the work goes back to the Matcher or to a human, with a cap on revisions.
+6. **Deterministic guardrails at the boundaries.** Personal data is removed before it reaches the model. Every quote from an extractor is checked against its source.
 
-## Como rodar
+## Running it
 
-Requisitos: JDK 25+, Maven, e [Ollama](https://ollama.com) com os modelos `qwen3.8` e `llama3.1:8b`.
+Requirements: JDK 25+, Maven, and [Ollama](https://ollama.com) with the `qwen3.8` and `llama3.1:8b` models.
 
 ```bash
 mvn -q package
@@ -71,29 +75,33 @@ java --enable-native-access=ALL-UNNAMED -jar target/pet-adoption-matcher-0.1.0-S
 java --enable-native-access=ALL-UNNAMED -jar target/pet-adoption-matcher-0.1.0-SNAPSHOT.jar interview marc --simulate data/personas/marc.txt
 ```
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
 | `extract [--force]` | `data/animals/raw/*.txt` → `data/animals/profiles/*.json` |
-| `match <adotante>` | ranking em `data/results/<adotante>.json` |
-| `interview <id>` | entrevista no terminal → `data/adopters/<id>.json` |
-| `interview <id> --simulate <persona>` | entrevista com um adotante simulado por LLM (para testes) |
+| `match <adopter>` | ranking in `data/results/<adopter>.json` |
+| `interview <id>` | interview in the terminal → `data/adopters/<id>.json` |
+| `interview <id> --simulate <persona>` | interview with an LLM-simulated adopter (for testing) |
 
-Para usar a API da Anthropic em vez do Ollama, faça login com `ant auth login` (ou defina `ANTHROPIC_API_KEY`) e acrescente `--spring.profiles.active=anthropic`. Configure antes um limite de gasto na sua conta.
+To use the Anthropic API instead of Ollama, sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`) and add `--spring.profiles.active=anthropic`. Set a spending limit on your account first.
 
-## Testes
+## Tests
 
 ```bash
 mvn test
 ```
 
-Os testes não usam LLM: são determinísticos, gratuitos e rápidos. Eles cobrem as regras eliminatórias, o loop de crítica (com agentes roteirizados), o guardrail de dados pessoais e a verificação de citações.
+The tests don't call any LLM: they are deterministic, free and fast. They cover the hard-constraint rules, the critique loop (with scripted agents), the personal-data guardrail and the quote verification.
 
 ## Stack
 
-Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) ou API da Anthropic · Jackson 3 · JUnit 5
+Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) or the Anthropic API · Jackson 3 · JUnit 5
 
 ## Status
 
-- **Fase 1** ✅ Extrator de fichas + Matcher, por linha de comando
-- **Fase 2** ✅ Entrevistador + Revisor, loop de crítica, guardrails
-- **Fase 3** ⏳ Relator, observabilidade (traces, tokens e custo por execução), testes de qualidade com casos conhecidos, interface simples
+- **Phase 1** ✅ Profile extractor + Matcher, from the command line
+- **Phase 2** ✅ Interviewer + Reviewer, critique loop, guardrails
+- **Phase 3** ⏳ Reporter, observability (traces, tokens and cost per run), quality tests with known cases, a simple UI
+
+## License
+
+[MIT](LICENSE)
