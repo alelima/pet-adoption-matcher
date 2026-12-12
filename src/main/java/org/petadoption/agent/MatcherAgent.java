@@ -1,5 +1,6 @@
 package org.petadoption.agent;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.AdopterProfile;
 import org.petadoption.domain.AnimalProfile;
 import org.petadoption.domain.MatchAssessment;
@@ -32,11 +33,11 @@ public class MatcherAgent {
 
     public MatcherAgent(ChatClient.Builder builder, JsonMapper json,
                         @Value("classpath:prompts/matcher-system.st") Resource prompt,
-                        @Value("${petadoption.output-language}") String language,
+                        Messages messages,
                         @Value("${petadoption.agents.matcher.model:}") String model) throws IOException {
         this.chat = Agents.client(builder, model);
         this.json = json;
-        this.systemPrompt = Agents.prompt(prompt, language);
+        this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
 
     /** First assessment. */
@@ -50,18 +51,18 @@ public class MatcherAgent {
         String extra = """
 
 
-                SUA AVALIAÇÃO ANTERIOR:
+                YOUR PREVIOUS ASSESSMENT:
                 %s
 
-                O REVISOR APONTOU ESTES PROBLEMAS:
+                THE REVIEWER REPORTED THESE PROBLEMS:
                 %s
 
-                INSTRUÇÕES DO REVISOR:
+                REVIEWER'S INSTRUCTIONS:
                 %s
 
-                Produza uma nova avaliação completa corrigindo esses problemas. Mantenha o que
-                estava correto. Se discordar de um ponto do Revisor, mantenha sua posição e explique
-                na justificativa por quê.""".formatted(
+                Produce a new, complete assessment that fixes these problems. Keep what was
+                correct. If you disagree with a point from the Reviewer, keep your position and
+                explain why in the justification.""".formatted(
                 json.writeValueAsString(previous),
                 json.writeValueAsString(critique.issues()),
                 critique.feedbackForMatcher());
@@ -75,7 +76,7 @@ public class MatcherAgent {
 
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(user -> user.text("Animal:\n{animal}\n\nAdotante:\n{adopter}{extra}")
+                .user(user -> user.text("Animal:\n{animal}\n\nAdopter:\n{adopter}{extra}")
                         .param("animal", animalJson)
                         .param("adopter", adopterJson)
                         .param("extra", extra))

@@ -16,7 +16,7 @@ This project is a **decision-support** tool for the shelter:
 - it delivers a justified summary, including the questions the shelter still needs to ask;
 - **the final decision is always human.**
 
-> The agents work in Portuguese (prompts, justifications) and read animal profiles written in French or English, as shelters in Québec publish them.
+> **Languages.** Animal profiles come in French or English, as shelters in Québec publish them. Instructions to the models are in English (what small models follow best, and fewer tokens). Everything the system writes, from the agents' justifications to the rules' dealbreakers and the interview questions, is in the language set by `petadoption.output-locale`: French (`fr-CA`) by default, since it is Québec's official language; `en` is also available.
 
 ## Architecture
 

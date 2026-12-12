@@ -1,5 +1,6 @@
 package org.petadoption.pipeline;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.MatchAssessment;
 import org.petadoption.domain.Review;
 import org.petadoption.domain.ReviewIssue;
@@ -41,9 +42,11 @@ public class ReviewLoop {
                           List<ReviewRound> history, List<String> flagsForHuman) {}
 
     private final int maxRevisions;
+    private final Messages messages;
 
-    public ReviewLoop(int maxRevisions) {
+    public ReviewLoop(int maxRevisions, Messages messages) {
         this.maxRevisions = maxRevisions;
+        this.messages = messages;
     }
 
     public Outcome run(Assessor matcher, Critic reviewer) {
@@ -58,7 +61,7 @@ public class ReviewLoop {
 
             review.issues().stream()
                     .filter(issue -> issue.type() == IssueType.EXTRACTION_ERROR)
-                    .forEach(issue -> flags.add("Possível erro de extração: " + issue.detail()));
+                    .forEach(issue -> flags.add(messages.get("flag.extractionError", issue.detail())));
 
             if (!needsRevision(review)) {
                 var status = round == 1 ? ReviewStatus.APPROVED : ReviewStatus.APPROVED_AFTER_REVISION;
@@ -66,7 +69,7 @@ public class ReviewLoop {
             }
             if (round > maxRevisions) {
                 log.warn("revision limit of {} reached; result marked UNRESOLVED", maxRevisions);
-                flags.add("O Revisor ainda aponta problemas graves após " + maxRevisions + " revisões.");
+                flags.add(messages.get("flag.unresolved", maxRevisions));
                 return new Outcome(current, ReviewStatus.UNRESOLVED, history, List.copyOf(flags));
             }
             log.info("round {}: Reviewer reported {} high-severity issue(s); sending back to the Matcher",

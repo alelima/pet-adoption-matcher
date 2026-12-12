@@ -16,7 +16,7 @@ spring:
 
 petadoption:
   data-dir: data
-  output-language: português do Brasil   # language of the agents' output
+  output-locale: fr-CA       # language of everything the system writes (agents and code); prompts stay in English
   review:
     max-revisions: 2      # cap on the Matcher ↔ Reviewer loop (cost, and the risk of endless disagreement)
   agents:                 # model per agent; empty = the provider's default model

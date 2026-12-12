@@ -1,5 +1,6 @@
 package org.petadoption.pipeline;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.*;
 import org.petadoption.domain.Enums.IssueType;
 import org.petadoption.domain.Enums.ReviewStatus;
@@ -49,7 +50,7 @@ class ReviewLoopTest {
     @Test
     void approvedOnFirstTryCallsMatcherOnce() {
         var matcher = new ScriptedMatcher();
-        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(ok()));
+        var outcome = new ReviewLoop(2, Messages.forTag("en")).run(matcher, scriptedReviewer(ok()));
         assertThat(matcher.calls).isEqualTo(1);
         assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED);
         assertThat(outcome.history()).hasSize(1);
@@ -59,7 +60,7 @@ class ReviewLoopTest {
     void highIssueSendsWorkBackWithTheCritique() {
         var matcher = new ScriptedMatcher();
         var critique = issue(IssueType.HALLUCINATION, Severity.HIGH);
-        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(critique, ok()));
+        var outcome = new ReviewLoop(2, Messages.forTag("en")).run(matcher, scriptedReviewer(critique, ok()));
         assertThat(matcher.calls).isEqualTo(2);
         assertThat(matcher.lastCritique).isSameAs(critique);   // the context reached the Matcher
         assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED_AFTER_REVISION);
@@ -69,7 +70,7 @@ class ReviewLoopTest {
     @Test
     void lowIssuesDoNotTriggerRevision() {
         var matcher = new ScriptedMatcher();
-        var outcome = new ReviewLoop(2).run(matcher, scriptedReviewer(issue(IssueType.BIAS, Severity.LOW)));
+        var outcome = new ReviewLoop(2, Messages.forTag("en")).run(matcher, scriptedReviewer(issue(IssueType.BIAS, Severity.LOW)));
         assertThat(matcher.calls).isEqualTo(1);
         assertThat(outcome.status()).isEqualTo(ReviewStatus.APPROVED);
     }
@@ -77,17 +78,17 @@ class ReviewLoopTest {
     @Test
     void extractionErrorGoesToHumanNotBackToMatcher() {
         var matcher = new ScriptedMatcher();
-        var outcome = new ReviewLoop(2).run(matcher,
+        var outcome = new ReviewLoop(2, Messages.forTag("en")).run(matcher,
                 scriptedReviewer(issue(IssueType.EXTRACTION_ERROR, Severity.HIGH)));
         assertThat(matcher.calls).isEqualTo(1);
-        assertThat(outcome.flagsForHuman()).singleElement().asString().contains("erro de extração");
+        assertThat(outcome.flagsForHuman()).singleElement().asString().contains("Possible extraction error");
     }
 
     @Test
     void endlessDisagreementStopsAtTheCeiling() {
         var matcher = new ScriptedMatcher();
         var high = issue(IssueType.SCORE_INCONSISTENT, Severity.HIGH);
-        var outcome = new ReviewLoop(2).run(matcher, assessment -> high);   // the Reviewer is never satisfied
+        var outcome = new ReviewLoop(2, Messages.forTag("en")).run(matcher, assessment -> high);   // the Reviewer is never satisfied
         assertThat(matcher.calls).isEqualTo(3);                // 1 assessment + 2 revisions
         assertThat(outcome.status()).isEqualTo(ReviewStatus.UNRESOLVED);
         assertThat(outcome.history()).hasSize(3);

@@ -23,8 +23,8 @@
     "value" : 6
   },
   "healthNeeds" : [ ],
-  "restrictions" : [ "Precisa de uma casa com quintal cercado de forma segura (é fugitivo)", "Adotante com experiência com raças do norte é fortemente preferido", "Necessita de pelo menos duas horas de exercício diário", "Lar sem pequenos animais" ],
-  "temperament" : [ "engraçado", "alta energia", "ama correr", "inteligente", "entedia-se rapidamente", "vocal e destrutivo quando não tem atividade suficiente", "fugitivo" ],
+  "restrictions" : [ "Besoine d'une maison avec cour clôturée en toute sécurité (fugueur)", "Adoptant avec expérience des races du nord fortement souhaité", "Foyer sans petits animaux", "Besoine d'au moins deux heures d'exercice par jour" ],
+  "temperament" : [ "Drôle", "Plein d'énergie", "Aime courir", "Intelligent", "S'ennuie rapidement", "Devient vocal et peut mâchouiller des objets en l'absence d'activité suffisante", "Fugueur" ],
   "evidence" : [ {
     "field" : "age",
     "quote" : "approx. 2 years old"
@@ -38,14 +38,14 @@
     "field" : "okApartment",
     "quote" : "Rocky is not suited to apartment living: he needs a house with a securely fenced yard"
   }, {
-    "field" : "goodWithKids",
-    "quote" : "He did great with the children (6 and 9 years old) in his foster home"
-  }, {
     "field" : "goodWithDogs",
     "quote" : "plays nicely with other dogs at the park"
   }, {
     "field" : "goodWithCats",
-    "quote" : "we prefer a home without cats or small animals"
+    "quote" : "given his strong prey drive we prefer a home without cats or small animals"
+  }, {
+    "field" : "goodWithKids",
+    "quote" : "He did great with the children (6 and 9 years old) in his foster home"
   }, {
     "field" : "maxHoursAlone",
     "quote" : "He should not be left alone more than 6 hours."

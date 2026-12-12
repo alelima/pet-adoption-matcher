@@ -1,5 +1,6 @@
 package org.petadoption.agent;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.interview.Exchange;
 import org.petadoption.interview.InterviewTurn;
 import org.springframework.ai.chat.client.AdvisorParams;
@@ -32,16 +33,16 @@ public class InterviewerAgent {
 
     public InterviewerAgent(ChatClient.Builder builder,
                             @Value("classpath:prompts/interviewer-system.st") Resource interview,
-                            @Value("${petadoption.output-language}") String language,
+                            Messages messages,
                             @Value("${petadoption.agents.interviewer.model:}") String model) throws IOException {
         this.chat = Agents.client(builder, model);
-        this.interviewPrompt = Agents.prompt(interview, language);
+        this.interviewPrompt = Agents.prompt(interview, messages.languageName());
     }
 
     public InterviewTurn nextTurn(List<Exchange> transcript) {
         var response = chat.prompt()
                 .system(interviewPrompt)
-                .user(user -> user.text("Transcrição até agora:\n\n{transcript}").param("transcript", format(transcript)))
+                .user(user -> user.text("Transcript so far:\n\n{transcript}").param("transcript", format(transcript)))
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(InterviewTurn.class);
@@ -54,7 +55,7 @@ public class InterviewerAgent {
 
     public static String format(List<Exchange> transcript) {
         return transcript.stream()
-                .map(exchange -> "Entrevistador: " + exchange.question() + "\nAdotante: " + exchange.answer())
+                .map(exchange -> "Interviewer: " + exchange.question() + "\nAdopter: " + exchange.answer())
                 .collect(Collectors.joining("\n\n"));
     }
 }

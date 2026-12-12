@@ -45,7 +45,7 @@ public final class PiiRedactor {
             var matcher = rule.pattern().matcher(text);
             if (matcher.find()) {
                 found.add(rule.kind());
-                text = matcher.replaceAll("[" + rule.kind() + " REMOVIDO]");
+                text = matcher.replaceAll("[" + rule.kind() + " REMOVED]");
             }
         }
         return new Result(text, List.copyOf(found));
