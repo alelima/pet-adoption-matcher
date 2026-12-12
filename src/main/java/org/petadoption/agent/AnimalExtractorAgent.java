@@ -1,5 +1,6 @@
 package org.petadoption.agent;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.Age;
 import org.petadoption.domain.AnimalProfile;
 import org.petadoption.guardrail.EvidenceCoherence;
@@ -35,15 +36,15 @@ public class AnimalExtractorAgent {
 
     public AnimalExtractorAgent(ChatClient.Builder builder,
                                 @Value("classpath:prompts/extractor-system.st") Resource prompt,
-                                @Value("${petadoption.output-language}") String language) throws IOException {
+                                Messages messages) throws IOException {
         this.chat = builder.build();
-        this.systemPrompt = prompt.getContentAsString(StandardCharsets.UTF_8).replace("{language}", language);
+        this.systemPrompt = prompt.getContentAsString(StandardCharsets.UTF_8).replace("{language}", messages.languageName());
     }
 
     public AnimalProfile extract(String id, String sheet) {
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(user -> user.text("Ficha do animal:\n\n{sheet}").param("sheet", sheet))
+                .user(user -> user.text("Animal profile text:\n\n{sheet}").param("sheet", sheet))
                 // NATIVE structured output: the schema is sent as an API parameter (Ollama's
                 // "format" field) and the provider constrains generation to it. Without the flag,
                 // the schema would just be text at the end of the message asking "please answer

@@ -1,5 +1,6 @@
 package org.petadoption.agent;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.AdopterProfile;
 import org.petadoption.interview.Exchange;
 import org.springframework.ai.chat.client.AdvisorParams;
@@ -25,16 +26,16 @@ public class AdopterExtractorAgent {
 
     public AdopterExtractorAgent(ChatClient.Builder builder,
                                  @Value("classpath:prompts/adopter-extractor-system.st") Resource prompt,
-                                 @Value("${petadoption.output-language}") String language,
+                                 Messages messages,
                                  @Value("${petadoption.agents.adopter-extractor.model:}") String model) throws IOException {
         this.chat = Agents.client(builder, model);
-        this.systemPrompt = Agents.prompt(prompt, language);
+        this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
 
     public AdopterProfile extract(List<Exchange> transcript) {
         var response = chat.prompt()
                 .system(systemPrompt)
-                .user(user -> user.text("Transcrição da entrevista:\n\n{transcript}").param("transcript", InterviewerAgent.format(transcript)))
+                .user(user -> user.text("Interview transcript:\n\n{transcript}").param("transcript", InterviewerAgent.format(transcript)))
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(AdopterProfile.class);

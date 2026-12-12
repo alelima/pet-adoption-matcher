@@ -1,5 +1,6 @@
 package org.petadoption.agent;
 
+import org.petadoption.i18n.Messages;
 import org.petadoption.domain.AdopterProfile;
 import org.petadoption.domain.AnimalProfile;
 import org.petadoption.domain.MatchAssessment;
@@ -31,11 +32,11 @@ public class ReviewerAgent {
 
     public ReviewerAgent(ChatClient.Builder builder, JsonMapper json,
                          @Value("classpath:prompts/reviewer-system.st") Resource prompt,
-                         @Value("${petadoption.output-language}") String language,
+                         Messages messages,
                          @Value("${petadoption.agents.reviewer.model:}") String model) throws IOException {
         this.chat = Agents.client(builder, model);
         this.json = json;
-        this.systemPrompt = Agents.prompt(prompt, language);
+        this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
 
     /**
@@ -48,19 +49,19 @@ public class ReviewerAgent {
         var response = chat.prompt()
                 .system(systemPrompt)
                 .user(user -> user.text("""
-                                FICHA ORIGINAL:
+                                ORIGINAL PROFILE TEXT:
                                 {sheet}
 
-                                PERFIL DO ANIMAL:
+                                ANIMAL PROFILE:
                                 {animal}
 
-                                TRANSCRIÇÃO DA ENTREVISTA COM O ADOTANTE:
+                                INTERVIEW TRANSCRIPT WITH THE ADOPTER:
                                 {transcript}
 
-                                PERFIL DO ADOTANTE:
+                                ADOPTER PROFILE:
                                 {adopter}
 
-                                AVALIAÇÃO DO MATCHER:
+                                MATCHER ASSESSMENT:
                                 {assessment}""")
                         .param("sheet", sheet)
                         .param("animal", json.writeValueAsString(animal))
