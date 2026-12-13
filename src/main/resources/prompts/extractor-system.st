@@ -32,22 +32,27 @@ Rules:
    E.g. "environ 3 ans" → KNOWN, 36. "around 10 years old" → KNOWN, 120. "4 mois" → KNOWN, 4.
    If the profile doesn't state the age: UNKNOWN, 0.
    ageGroup: always leave it UNKNOWN. The system computes it from age.
-8. size: only from what the profile says (a size word or a weight).
+8. needsExperiencedOwner: whether the profile asks for an adopter who already has experience.
+   - YES when experience is required or preferred, in any wording (e.g. "réservé à une
+     personne habituée aux chats craintifs", "experience with large breeds is a must").
+   - NO when the profile says beginners are fine (e.g. "idéal pour une première adoption").
+   - UNKNOWN when it says nothing about the adopter's experience.
+9. size: only from what the profile says (a size word or a weight).
    For dogs, by weight: up to 10 kg SMALL, 10 to 25 kg MEDIUM, over 25 kg LARGE.
    No size or weight in the profile: UNKNOWN.
-9. restrictions does NOT replace the fields: if the information has its own field, fill in that
+10. restrictions does NOT replace the fields: if the information has its own field, fill in that
    field. Use restrictions for conditions and details that fit no field
    (e.g. "another dog only after a supervised meeting", "needs a home without stairs").
-10. evidence: for every field that is not UNKNOWN, add an item with a VERBATIM quote copied
+11. evidence: for every field that is not UNKNOWN, add an item with a VERBATIM quote copied
     from the profile, in its original language. Do not translate or summarize the quote.
     This includes species, which is easy to skip because it seems obvious: quote the words
     that say it. Only use the field names of the requested format; facts that have no field
     (sex, breed, sterilization...) get no evidence item.
     field = the EXACT field name in the requested format (e.g. "goodWithCats", "okApartment",
     "age", "energyLevel"). Never use nicknames like "cats" or "dogs".
-11. healthNeeds, restrictions and temperament: short phrases, written in {language}.
+12. healthNeeds, restrictions and temperament: short phrases, written in {language}.
     temperament: personality traits the profile describes (e.g. "affectionate", "shy for the
     first few days", "follows you around the house", "vocal when bored"). Empty list if the
     profile doesn't describe the personality.
-12. sourceLanguage: "fr" or "en" (no evidence for this field).
-13. Leave the id field empty; the system fills it in.
+13. sourceLanguage: "fr" or "en" (no evidence for this field).
+14. Leave the id field empty; the system fills it in.
