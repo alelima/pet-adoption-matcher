@@ -8,15 +8,15 @@ import java.util.List;
 public record AdopterProfile(
         String id,
         String displayName,
-        Housing housing,
+        @EvidenceRequired Housing housing,
         boolean hasYard,
-        boolean landlordAllowsPets,
-        int hoursAlonePerDay,
+        @EvidenceRequired boolean landlordAllowsPets,
+        @EvidenceRequired int hoursAlonePerDay,
         EnergyLevel activityLevel,
-        List<Integer> kidsAges,
-        List<CurrentPet> currentPets,
+        @EvidenceRequired List<Integer> kidsAges,
+        @EvidenceRequired List<CurrentPet> currentPets,
         Experience experience,
-        List<Species> wantedSpecies,
+        @EvidenceRequired List<Species> wantedSpecies,
         String expectations,
         // Phase 2: quotes from the interview transcript. Null for hand-written profiles.
         List<Evidence> evidence) {

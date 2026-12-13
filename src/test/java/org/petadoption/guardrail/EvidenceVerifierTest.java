@@ -4,7 +4,6 @@ import org.petadoption.domain.Evidence;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,25 +19,16 @@ class EvidenceVerifierTest {
 
     @Test
     void quoteMatchesIgnoringCaseAndPunctuation() {
-        var result = verifier.verify(List.of(new Evidence("currentPets", "TENHO UMA CADELA chamada Luna")),
-                TRANSCRIPT, Set.of("currentPets"));
+        var result = verifier.verify(List.of(new Evidence("currentPets", "TENHO UMA CADELA chamada Luna")), TRANSCRIPT);
         assertThat(result.valid()).hasSize(1);
         assertThat(result.problems()).isEmpty();
     }
 
     @Test
     void fabricatedQuoteIsRemovedAndReported() {
-        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma gata chamada Luna")),
-                TRANSCRIPT, Set.of());
+        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma gata chamada Luna")), TRANSCRIPT);
         assertThat(result.valid()).isEmpty();
         assertThat(result.problems()).singleElement().asString().contains("not found");
-    }
-
-    @Test
-    void criticalFieldWithoutEvidenceIsReported() {
-        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
-                TRANSCRIPT, Set.of("currentPets", "wantedSpecies"));
-        assertThat(result.problems()).containsExactly("critical field without evidence in the source: wantedSpecies");
     }
 
     /**
@@ -49,8 +39,7 @@ class EvidenceVerifierTest {
      */
     @Test
     void doesNotCatchAWrongValueBackedByARealQuote() {
-        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")),
-                TRANSCRIPT, Set.of("currentPets"));
+        var result = verifier.verify(List.of(new Evidence("currentPets", "tenho uma cadela chamada Luna")), TRANSCRIPT);
         assertThat(result.problems()).isEmpty();
     }
 }

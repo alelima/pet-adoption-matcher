@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Set;
 
 /**
  * Agent 1: free-text animal profile → AnimalProfile.
@@ -106,7 +105,7 @@ public class AnimalExtractorAgent {
      * and has no quote, and the rules never rule out a pair on UNKNOWN.
      */
     private AnimalProfile verifyEvidence(AnimalProfile profile, String sheet) {
-        var result = verifier.verify(profile.evidence(), sheet, Set.of());
+        var result = verifier.verify(profile.evidence(), sheet);
         result.problems().forEach(problem -> log.warn("[{}] {}", profile.id(), problem));
         AnimalProfile verified = profile.withEvidence(result.valid());
         // Only quotes that exist in the source count when checking coherence.

@@ -8,20 +8,20 @@ import java.util.List;
 public record AnimalProfile(
         String id,
         String name,
-        Species species,
+        @EvidenceRequired Species species,
         Age age,
         // Computed by code from species + age (AgeClassifier). The model is told to leave it
         // UNKNOWN, and whatever it writes is overwritten, like the id.
         AgeGroup ageGroup,
         Size size,
         EnergyLevel energyLevel,
-        Compat goodWithKids,
-        Limit minKidsAge,
-        Compat goodWithDogs,
-        Compat goodWithCats,
-        Compat okApartment,
+        @EvidenceRequired Compat goodWithKids,
+        @EvidenceRequired Limit minKidsAge,
+        @EvidenceRequired Compat goodWithDogs,
+        @EvidenceRequired Compat goodWithCats,
+        @EvidenceRequired Compat okApartment,
         Compat needsExperiencedOwner,
-        Limit maxHoursAlone,
+        @EvidenceRequired Limit maxHoursAlone,
         List<String> healthNeeds,
         List<String> restrictions,
         // Personality traits ("affectionate", "shy at first", "follows you around the house").
