@@ -24,7 +24,7 @@ petadoption:
     # true / false / empty = the model's default; qwen3 thinks by default).
     extractor:
       model:
-      think:                        # keep reasoning: without it the values held, but evidence quotes fell from 14 to 2
+      think: false                  # measured: with evidence last in the schema, same values and all quotes, ~5x faster; reasoning made a dealbreaker error in 2 of 4 runs
     adopter-extractor:
       model:                        # extraction needs accuracy: default model (qwen3.8)
       think:

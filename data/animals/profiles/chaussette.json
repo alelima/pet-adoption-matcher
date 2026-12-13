@@ -1,0 +1,54 @@
+{
+  "id" : "chaussette",
+  "name" : "CHAUSSETTE",
+  "species" : "DOG",
+  "age" : {
+    "status" : "UNKNOWN",
+    "months" : 0
+  },
+  "ageGroup" : "UNKNOWN",
+  "size" : "LARGE",
+  "energyLevel" : "MEDIUM",
+  "goodWithKids" : "YES",
+  "minKidsAge" : {
+    "status" : "UNKNOWN",
+    "value" : 0
+  },
+  "goodWithDogs" : "NO",
+  "goodWithCats" : "UNKNOWN",
+  "okApartment" : "UNKNOWN",
+  "needsExperiencedOwner" : "YES",
+  "maxHoursAlone" : {
+    "status" : "LIMITED",
+    "value" : 5
+  },
+  "healthNeeds" : [ ],
+  "restrictions" : [ "Aucun autre chien à la maison", "Adoptant ayant déjà eu des chiens de berger" ],
+  "temperament" : [ "Douce", "Attachante", "Cherche constamment l'attention des enfants" ],
+  "sourceLanguage" : "fr",
+  "evidence" : [ {
+    "field" : "species",
+    "quote" : "Croisée berger"
+  }, {
+    "field" : "size",
+    "quote" : "30 kg"
+  }, {
+    "field" : "energyLevel",
+    "quote" : "Un besoin d'exercice modéré : deux bonnes promenades par jour lui suffisent."
+  }, {
+    "field" : "goodWithKids",
+    "quote" : "Elle adore les enfants"
+  }, {
+    "field" : "goodWithDogs",
+    "quote" : "aucun autre chien à la maison"
+  }, {
+    "field" : "needsExperiencedOwner",
+    "quote" : "Un adoptant ayant déjà eu des chiens de berger est essentiel."
+  }, {
+    "field" : "maxHoursAlone",
+    "quote" : "ne devrait jamais rester seule plus de cinq heures"
+  }, {
+    "field" : "temperament",
+    "quote" : "Chaussette est douce et attachante. Elle adore les enfants et cherche constamment leur attention."
+  } ]
+}

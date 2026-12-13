@@ -1,10 +1,22 @@
 package org.petadoption.domain;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import org.petadoption.domain.Enums.*;
 
 import java.util.List;
 
 /** Extractor output: an animal's structured profile, extracted from its free-text profile. */
+/*
+ * Property order matters: the model writes the JSON in schema order, and Spring AI's schema is
+ * alphabetical by default, which put "evidence" before the dealbreaker fields. Without
+ * reasoning, the model then quoted only the fields it had already written (age, energyLevel):
+ * it cannot cite a value it has not decided yet. With the quotes LAST, it cites what it just
+ * wrote: 114 of 114 dealbreaker values quoted, against about 16% before (eval, 7 cases × 3 runs).
+ */
+@JsonPropertyOrder(value = {"id", "name", "species", "age", "ageGroup", "size", "energyLevel", "goodWithKids",
+        "minKidsAge", "goodWithDogs", "goodWithCats", "okApartment", "needsExperiencedOwner", "maxHoursAlone",
+        "healthNeeds", "restrictions", "temperament", "sourceLanguage", "evidence"})
 public record AnimalProfile(
         String id,
         String name,
