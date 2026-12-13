@@ -33,9 +33,8 @@ public class InterviewerAgent {
 
     public InterviewerAgent(ChatClient.Builder builder,
                             @Value("classpath:prompts/interviewer-system.st") Resource interview,
-                            Messages messages,
-                            @Value("${petadoption.agents.interviewer.model:}") String model) throws IOException {
-        this.chat = Agents.client(builder, model);
+                            Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor("interviewer"));
         this.interviewPrompt = Agents.prompt(interview, messages.languageName());
     }
 

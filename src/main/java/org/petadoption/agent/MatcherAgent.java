@@ -33,9 +33,8 @@ public class MatcherAgent {
 
     public MatcherAgent(ChatClient.Builder builder, JsonMapper json,
                         @Value("classpath:prompts/matcher-system.st") Resource prompt,
-                        Messages messages,
-                        @Value("${petadoption.agents.matcher.model:}") String model) throws IOException {
-        this.chat = Agents.client(builder, model);
+                        Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor("matcher"));
         this.json = json;
         this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }

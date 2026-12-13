@@ -3,7 +3,6 @@ package org.petadoption.agent;
 import org.petadoption.i18n.Messages;
 import org.petadoption.interview.Respondent;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -34,9 +33,8 @@ public class PersonaSimulatorAgent {
     private final String language;
 
     public PersonaSimulatorAgent(ChatClient.Builder builder,
-                                 Messages messages,
-                                 @Value("${petadoption.agents.persona.model:}") String model) {
-        this.chat = Agents.client(builder, model);
+                                 Messages messages, AgentSettings settings) {
+        this.chat = Agents.client(builder, settings.optionsFor("persona"));
         this.language = messages.languageName();
     }
 

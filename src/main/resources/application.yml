@@ -19,13 +19,25 @@ petadoption:
   output-locale: fr-CA       # language of everything the system writes (agents and code); prompts stay in English
   review:
     max-revisions: 2      # cap on the Matcher ↔ Reviewer loop (cost, and the risk of endless disagreement)
-  agents:                 # model per agent; empty = the provider's default model
-    extractor.model:
-    matcher.model:
-    reviewer.model:
-    interviewer.model: llama3.1:8b   # conversation needs speed; judgment uses the default
-    adopter-extractor.model:         # extraction needs accuracy: default model (qwen3.8)
-    persona.model: llama3.1:8b       # tests only (adopter simulator)
+  agents:
+    # Per agent: model (empty = the provider's default) and think (Ollama only:
+    # true / false / empty = the model's default; qwen3 thinks by default).
+    extractor:
+      model:
+      think:                        # keep reasoning: without it the values held, but evidence quotes fell from 14 to 2
+    adopter-extractor:
+      model:                        # extraction needs accuracy: default model (qwen3.8)
+      think:
+    matcher:
+      model:
+      think: false                  # measured: same verdicts without reasoning, far fewer output tokens
+    reviewer:
+      model:
+      think: false                  # measured: still caught a dog extracted as a cat; ~600 output tokens instead of ~6,700
+    interviewer:
+      model: llama3.1:8b            # conversation needs speed; judgment uses the default
+    persona:
+      model: llama3.1:8b            # tests only (adopter simulator)
   interview:
     max-turns: 12
 

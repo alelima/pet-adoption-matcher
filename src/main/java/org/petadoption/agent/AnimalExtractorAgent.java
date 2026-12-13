@@ -36,8 +36,8 @@ public class AnimalExtractorAgent {
 
     public AnimalExtractorAgent(ChatClient.Builder builder,
                                 @Value("classpath:prompts/extractor-system.st") Resource prompt,
-                                Messages messages) throws IOException {
-        this.chat = builder.build();
+                                Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor("extractor"));
         this.systemPrompt = prompt.getContentAsString(StandardCharsets.UTF_8).replace("{language}", messages.languageName());
     }
 

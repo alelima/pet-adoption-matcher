@@ -26,9 +26,8 @@ public class AdopterExtractorAgent {
 
     public AdopterExtractorAgent(ChatClient.Builder builder,
                                  @Value("classpath:prompts/adopter-extractor-system.st") Resource prompt,
-                                 Messages messages,
-                                 @Value("${petadoption.agents.adopter-extractor.model:}") String model) throws IOException {
-        this.chat = Agents.client(builder, model);
+                                 Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor("adopter-extractor"));
         this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
 
