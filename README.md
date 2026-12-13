@@ -97,6 +97,7 @@ The tests don't call any LLM: they are deterministic, free and fast. They cover 
 ```bash
 mvn -Peval test                          # all cases (~2.5 min per case on an Apple M4)
 mvn -Peval test -Deval.cases=perle,gus   # only some cases, while tuning a prompt
+mvn -Peval test -Deval.repeat=3          # every case 3 times: how stable is each answer?
 ```
 
 The extraction eval runs the real extractor on every profile in `data/animals/raw` and compares its decision fields with hand-written expected values in `src/test/resources/eval/animals`. Each case has notes on the trap it tests (a number written in words, an age with no number, silence that must stay UNKNOWN...). The report goes to `target/eval/extraction-report.md`.
@@ -105,8 +106,11 @@ Errors are graded by their consequence:
 
 - **MISSED**: UNKNOWN where the profile states a value. Safe: UNKNOWN never rules out a pair; it becomes a question for the shelter.
 - **WRONG**: a different value, or one invented where the profile is silent. On a dealbreaker field (`@EvidenceRequired`), the eval fails. On other fields, it is reported.
+- **Unquoted dealbreaker**: a dealbreaker field states a value with no verified quote. The value may be right, but nobody can audit it: the eval fails.
 
-Evals need Ollama and are excluded from `mvn verify` and CI. Even at temperature 0, a model can answer differently across runs, so one passing run is a sample, not proof.
+The report also shows how stable each field is across runs, the quotes per run, and output tokens and seconds per call (read from the telemetry log lines).
+
+Evals need Ollama and are excluded from `mvn verify` and CI. Even at temperature 0, a model can answer differently across runs, so one passing run is a sample, not proof: a dangerous error fails the eval even if it happens in only one of the runs.
 
 ## Stack
 
@@ -116,7 +120,7 @@ Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) or the Anthropic API
 
 - **Phase 1** ✅ Profile extractor + Matcher, from the command line
 - **Phase 2** ✅ Interviewer + Reviewer, critique loop, guardrails
-- **Phase 3** ⏳ Extraction eval ✅; next: repeated runs (stability), "never match" pairs, observability (traces, tokens and cost per run), Reporter, a simple UI
+- **Phase 3** ⏳ Extraction eval with repeated runs ✅; next: "never match" pairs, other model providers, observability (traces, tokens and cost per run), Reporter, a simple UI
 
 ## License
 
