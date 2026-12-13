@@ -6,6 +6,7 @@ import org.petadoption.domain.AnimalProfile;
 import org.petadoption.guardrail.EvidenceCoherence;
 import org.petadoption.rules.AgeClassifier;
 import org.petadoption.guardrail.EvidenceVerifier;
+import org.petadoption.guardrail.ProfileConsistency;
 import org.petadoption.domain.Limit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -111,6 +112,7 @@ public class AnimalExtractorAgent {
         // Only quotes that exist in the source count when checking coherence.
         EvidenceCoherence.check(verified, verified.evidence())
                 .forEach(problem -> log.warn("[{}] {}", profile.id(), problem));
+        ProfileConsistency.check(verified).forEach(problem -> log.warn("[{}] {}", profile.id(), problem));
         return verified;
     }
 }

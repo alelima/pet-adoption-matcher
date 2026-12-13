@@ -11,6 +11,7 @@ import org.petadoption.agent.AnimalExtractorAgent;
 import org.petadoption.domain.AnimalProfile;
 import org.petadoption.domain.EvidenceRequired;
 import org.petadoption.guardrail.EvidenceCoherence;
+import org.petadoption.guardrail.ProfileConsistency;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -84,7 +85,7 @@ class AnimalExtractionEval {
     }
 
     /** What one extraction cost and produced, apart from the graded fields. */
-    record RunStats(int quotes, List<String> evidenceProblems, List<String> unquotedDealbreakers, long millis,
+    record RunStats(int quotes, List<String> guardrailWarnings, List<String> unquotedDealbreakers, long millis,
                     Integer outputTokens) {}
 
     @Autowired AnimalExtractorAgent extractor;
@@ -140,7 +141,9 @@ class AnimalExtractionEval {
                             .add(String.valueOf(actual.get(entry.getKey())));
                 }
                 statsByCase.computeIfAbsent(caseId, key -> new ArrayList<>()).add(new RunStats(
-                        profile.evidence().size(), EvidenceCoherence.check(profile, profile.evidence()),
+                        profile.evidence().size(),
+                        Stream.concat(EvidenceCoherence.check(profile, profile.evidence()).stream(),
+                                ProfileConsistency.check(profile).stream()).toList(),
                         unquotedDealbreakers(profile, actual), millis, lastOutputTokens()));
             }
         }
@@ -239,7 +242,7 @@ class AnimalExtractionEval {
                 statedDealbreakers - unquotedDealbreakers, statedDealbreakers));
 
         report.append("## Cases\n\n");
-        report.append("| case | quotes per run | dealbreakers without a quote | output tokens (avg) | seconds (avg) | evidence problems |\n");
+        report.append("| case | quotes per run | dealbreakers without a quote | output tokens (avg) | seconds (avg) | guardrail warnings |\n");
         report.append("|---|---|---|---|---|---|\n");
         statsByCase.forEach((caseId, runs) -> report.append("| %s | %s | %s | %s | %.0f | %s |\n".formatted(
                 caseId,
@@ -248,7 +251,7 @@ class AnimalExtractionEval {
                         .collect(Collectors.joining(", ")),
                 average(runs, RunStats::outputTokens),
                 runs.stream().mapToLong(RunStats::millis).average().orElse(0) / 1000,
-                runs.stream().flatMap(stats -> stats.evidenceProblems().stream()).distinct()
+                runs.stream().flatMap(stats -> stats.guardrailWarnings().stream()).distinct()
                         .collect(Collectors.joining("; ")))));
 
         report.append("\n## Unstable fields\n\n");

@@ -47,7 +47,8 @@ Rules:
     from the profile, in its original language. Do not translate or summarize the quote.
     This includes species, which is easy to skip because it seems obvious: quote the words
     that say it. Only use the field names of the requested format; facts that have no field
-    (sex, breed, sterilization...) get no evidence item.
+    (sex, breed, sterilization...) get no evidence item. A field you leave UNKNOWN gets no
+    evidence item either, even when the profile mentions the topic without answering it.
     field = the EXACT field name in the requested format (e.g. "goodWithCats", "okApartment",
     "age", "energyLevel"). Never use nicknames like "cats" or "dogs".
 12. healthNeeds, restrictions and temperament: short phrases, written in {language}.

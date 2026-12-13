@@ -23,11 +23,12 @@
     "value" : 6
   },
   "healthNeeds" : [ ],
-  "restrictions" : [ "a besoin d'un terrain clôturé en toute sécurité (fugueur)", "un adopteur expérimenté avec les races du nord est fortement recommandé", "au moins deux heures d'exercice par jour", "foyer sans petits animaux" ],
-  "temperament" : [ "drôle", "plein d'énergie", "aime courir", "intelligent", "s'ennuie rapidement", "devient vocal et peut mâchouiller des objets en l'absence d'activité suffisante" ],
+  "restrictions" : [ "Besoins d'un enclos sécurisé (risque de fugue)", "Foyer sans chats ni petits animaux" ],
+  "temperament" : [ "Goofy", "High-energy", "Smart", "Vocal when bored", "Chews things when bored" ],
+  "sourceLanguage" : "en",
   "evidence" : [ {
     "field" : "species",
-    "quote" : "Husky mix, male, neutered"
+    "quote" : "Husky mix"
   }, {
     "field" : "age",
     "quote" : "approx. 2 years old"
@@ -38,20 +39,22 @@
     "field" : "energyLevel",
     "quote" : "high-energy boy who LOVES to run"
   }, {
-    "field" : "okApartment",
-    "quote" : "Rocky is not suited to apartment living"
-  }, {
-    "field" : "goodWithCats",
-    "quote" : "we prefer a home without cats or small animals"
+    "field" : "goodWithKids",
+    "quote" : "He did great with the children (6 and 9 years old) in his foster home"
   }, {
     "field" : "goodWithDogs",
     "quote" : "plays nicely with other dogs at the park"
   }, {
-    "field" : "goodWithKids",
-    "quote" : "He did great with the children (6 and 9 years old) in his foster home"
+    "field" : "goodWithCats",
+    "quote" : "we prefer a home without cats or small animals"
+  }, {
+    "field" : "okApartment",
+    "quote" : "Rocky is not suited to apartment living"
+  }, {
+    "field" : "needsExperiencedOwner",
+    "quote" : "An adopter with experience with northern breeds is strongly preferred"
   }, {
     "field" : "maxHoursAlone",
     "quote" : "He should not be left alone more than 6 hours"
-  } ],
-  "sourceLanguage" : "en"
+  } ]
 }

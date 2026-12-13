@@ -1,0 +1,51 @@
+{
+  "id" : "flocon",
+  "name" : "FLOCON",
+  "species" : "RABBIT",
+  "age" : {
+    "status" : "KNOWN",
+    "months" : 24
+  },
+  "ageGroup" : "UNKNOWN",
+  "size" : "UNKNOWN",
+  "energyLevel" : "UNKNOWN",
+  "goodWithKids" : "YES",
+  "minKidsAge" : {
+    "status" : "LIMITED",
+    "value" : 9
+  },
+  "goodWithDogs" : "NO",
+  "goodWithCats" : "YES",
+  "okApartment" : "YES",
+  "needsExperiencedOwner" : "UNKNOWN",
+  "maxHoursAlone" : {
+    "status" : "UNKNOWN",
+    "value" : 0
+  },
+  "healthNeeds" : [ ],
+  "restrictions" : [ "Nécessite un grand enclos et des sorties quotidiennes dans le salon", "Ne convient pas aux enfants de moins de 9 ans", "Ne doit pas être porté" ],
+  "temperament" : [ "Curieux", "Gourmand", "Terrorisé par les chiens", "N'aime pas être porté" ],
+  "sourceLanguage" : "fr",
+  "evidence" : [ {
+    "field" : "species",
+    "quote" : "Lapin nain bélier"
+  }, {
+    "field" : "age",
+    "quote" : "2 ans"
+  }, {
+    "field" : "goodWithKids",
+    "quote" : "Il convient à des enfants à partir de 9 ans"
+  }, {
+    "field" : "minKidsAge",
+    "quote" : "Il convient à des enfants à partir de 9 ans"
+  }, {
+    "field" : "goodWithDogs",
+    "quote" : "Les chiens, en revanche, le terrorisent."
+  }, {
+    "field" : "goodWithCats",
+    "quote" : "Il a cohabité paisiblement avec le chat de sa famille d'accueil."
+  }, {
+    "field" : "okApartment",
+    "quote" : "Il vit très bien en appartement"
+  } ]
+}

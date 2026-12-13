@@ -22,9 +22,10 @@
     "status" : "UNKNOWN",
     "value" : 0
   },
-  "healthNeeds" : [ "Hypothyroïdie, traitement par comprimé deux fois par jour (à vie, peu coûteux)" ],
-  "restrictions" : [ "Foyer sans chien", "Autre chat calme uniquement, après une introduction progressive", "Milieu calme, éviter les cris et l'agitation" ],
-  "temperament" : [ "Calme et affectueux", "Adore les siestes au soleil et les caresses sur le canapé", "Un peu timide les premiers jours", "Une fois en confiance, suit partout", "Stressé par les cris et l'agitation" ],
+  "healthNeeds" : [ "Hypothyroïdie", "Traitement médicamenteux quotidien" ],
+  "restrictions" : [ "Foyer sans chien", "Cohabitation avec un autre chat calme après introduction progressive", "Milieu calme", "Éviter les cris et l'agitation" ],
+  "temperament" : [ "Calme", "Affectueux", "Timide les premiers jours", "Suivant une fois en confiance" ],
+  "sourceLanguage" : "fr",
   "evidence" : [ {
     "field" : "species",
     "quote" : "Chat domestique à poil court"
@@ -38,23 +39,43 @@
     "field" : "energyLevel",
     "quote" : "calme et affectueux qui adore les siestes au soleil"
   }, {
-    "field" : "okApartment",
-    "quote" : "Minou convient très bien à un appartement"
-  }, {
-    "field" : "goodWithCats",
-    "quote" : "Il pourrait cohabiter avec un autre chat calme après une introduction progressive"
-  }, {
-    "field" : "goodWithDogs",
-    "quote" : "il cherche un foyer SANS CHIEN"
-  }, {
     "field" : "goodWithKids",
     "quote" : "enfants de 10 ans et plus seulement"
   }, {
     "field" : "minKidsAge",
     "quote" : "enfants de 10 ans et plus seulement"
   }, {
+    "field" : "goodWithDogs",
+    "quote" : "il cherche un foyer SANS CHIEN"
+  }, {
+    "field" : "goodWithCats",
+    "quote" : "Il pourrait cohabiter avec un autre chat calme après une introduction progressive"
+  }, {
+    "field" : "okApartment",
+    "quote" : "Minou convient très bien à un appartement"
+  }, {
     "field" : "healthNeeds",
     "quote" : "Il fait de l'hypothyroïdie et doit recevoir un comprimé deux fois par jour (traitement à vie, peu coûteux)"
-  } ],
-  "sourceLanguage" : "fr"
+  }, {
+    "field" : "restrictions",
+    "quote" : "il cherche un foyer SANS CHIEN"
+  }, {
+    "field" : "restrictions",
+    "quote" : "Il pourrait cohabiter avec un autre chat calme après une introduction progressive"
+  }, {
+    "field" : "restrictions",
+    "quote" : "Il est stressé par les cris et l'agitation"
+  }, {
+    "field" : "restrictions",
+    "quote" : "un milieu calme"
+  }, {
+    "field" : "temperament",
+    "quote" : "calme et affectueux"
+  }, {
+    "field" : "temperament",
+    "quote" : "Il est un peu timide les premiers jours"
+  }, {
+    "field" : "temperament",
+    "quote" : "il vous suivra partout"
+  } ]
 }
