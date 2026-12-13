@@ -36,8 +36,8 @@ public class AnimalExtractorAgent {
 
     public AnimalExtractorAgent(ChatClient.Builder builder,
                                 @Value("classpath:prompts/extractor-system.st") Resource prompt,
-                                Messages messages) throws IOException {
-        this.chat = builder.build();
+                                Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.EXTRACTOR));
         this.systemPrompt = prompt.getContentAsString(StandardCharsets.UTF_8).replace("{language}", messages.languageName());
     }
 
@@ -53,7 +53,7 @@ public class AnimalExtractorAgent {
                 .call()
                 .responseEntity(AnimalProfile.class);
 
-        AgentTelemetry.log("extractor", id, response.response());
+        AgentTelemetry.log(AgentRole.EXTRACTOR, id, response.response());
 
         AnimalProfile profile = response.entity();
         if (profile == null) {

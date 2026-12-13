@@ -33,9 +33,8 @@ public class InterviewerAgent {
 
     public InterviewerAgent(ChatClient.Builder builder,
                             @Value("classpath:prompts/interviewer-system.st") Resource interview,
-                            Messages messages,
-                            @Value("${petadoption.agents.interviewer.model:}") String model) throws IOException {
-        this.chat = Agents.client(builder, model);
+                            Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.INTERVIEWER));
         this.interviewPrompt = Agents.prompt(interview, messages.languageName());
     }
 
@@ -46,7 +45,7 @@ public class InterviewerAgent {
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(InterviewTurn.class);
-        AgentTelemetry.log("interviewer", "turn-" + transcript.size(), response.response());
+        AgentTelemetry.log(AgentRole.INTERVIEWER, "turn-" + transcript.size(), response.response());
         InterviewTurn turn = response.entity();
         if (turn == null) throw new IllegalStateException("Interviewer returned no valid turn");
         return new InterviewTurn(turn.coveredTopics() == null ? List.of() : turn.coveredTopics(), turn.nextQuestion());

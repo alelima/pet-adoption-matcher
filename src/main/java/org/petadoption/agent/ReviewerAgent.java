@@ -32,9 +32,8 @@ public class ReviewerAgent {
 
     public ReviewerAgent(ChatClient.Builder builder, JsonMapper json,
                          @Value("classpath:prompts/reviewer-system.st") Resource prompt,
-                         Messages messages,
-                         @Value("${petadoption.agents.reviewer.model:}") String model) throws IOException {
-        this.chat = Agents.client(builder, model);
+                         Messages messages, AgentSettings settings) throws IOException {
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.REVIEWER));
         this.json = json;
         this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
@@ -72,7 +71,7 @@ public class ReviewerAgent {
                 .call()
                 .responseEntity(Review.class);
 
-        AgentTelemetry.log("reviewer", animal.id() + "×" + adopter.id(), response.response());
+        AgentTelemetry.log(AgentRole.REVIEWER, animal.id() + "×" + adopter.id(), response.response());
 
         Review review = response.entity();
         if (review == null) throw new IllegalStateException("Reviewer returned no valid review");

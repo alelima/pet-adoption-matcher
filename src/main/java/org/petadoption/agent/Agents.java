@@ -12,13 +12,13 @@ final class Agents {
     private Agents() {}
 
     /**
-     * Each agent can use a different model (petadoption.agents.<name>.model).
-     * Empty = the provider's default model. Conversational agents need speed; judgment
-     * agents need quality: there is no reason for them to share a model.
+     * Each agent can use a different model and reasoning setting (see AgentSettings).
+     * Conversational agents need speed; judgment agents need quality: there is no reason for
+     * them to share a configuration.
      */
-    static ChatClient client(ChatClient.Builder builder, String model) {
-        if (model == null || model.isBlank()) return builder.build();
-        return builder.defaultOptions(ChatOptions.builder().model(model)).build();
+    static ChatClient client(ChatClient.Builder builder, ChatOptions options) {
+        if (options == null) return builder.build();
+        return builder.defaultOptions(options.mutate()).build();
     }
 
     static String prompt(Resource resource, String language) throws IOException {
