@@ -92,6 +92,22 @@ mvn test
 
 The tests don't call any LLM: they are deterministic, free and fast. They cover the hard-constraint rules, the critique loop (with scripted agents), the personal-data guardrail and the quote verification.
 
+### Evals (against the real model)
+
+```bash
+mvn -Peval test                          # all cases (~2.5 min per case on an Apple M4)
+mvn -Peval test -Deval.cases=perle,gus   # only some cases, while tuning a prompt
+```
+
+The extraction eval runs the real extractor on every profile in `data/animals/raw` and compares its decision fields with hand-written expected values in `src/test/resources/eval/animals`. Each case has notes on the trap it tests (a number written in words, an age with no number, silence that must stay UNKNOWN...). The report goes to `target/eval/extraction-report.md`.
+
+Errors are graded by their consequence:
+
+- **MISSED**: UNKNOWN where the profile states a value. Safe: UNKNOWN never rules out a pair; it becomes a question for the shelter.
+- **WRONG**: a different value, or one invented where the profile is silent. On a dealbreaker field (`@EvidenceRequired`), the eval fails. On other fields, it is reported.
+
+Evals need Ollama and are excluded from `mvn verify` and CI. Even at temperature 0, a model can answer differently across runs, so one passing run is a sample, not proof.
+
 ## Stack
 
 Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) or the Anthropic API · Jackson 3 · JUnit 5
@@ -100,7 +116,7 @@ Java 25 · Spring Boot 4 · Spring AI 2.1 · Ollama (local) or the Anthropic API
 
 - **Phase 1** ✅ Profile extractor + Matcher, from the command line
 - **Phase 2** ✅ Interviewer + Reviewer, critique loop, guardrails
-- **Phase 3** ⏳ Reporter, observability (traces, tokens and cost per run), quality tests with known cases, a simple UI
+- **Phase 3** ⏳ Extraction eval ✅; next: repeated runs (stability), "never match" pairs, observability (traces, tokens and cost per run), Reporter, a simple UI
 
 ## License
 
