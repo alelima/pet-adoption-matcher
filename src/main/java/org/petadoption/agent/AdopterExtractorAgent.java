@@ -27,7 +27,7 @@ public class AdopterExtractorAgent {
     public AdopterExtractorAgent(ChatClient.Builder builder,
                                  @Value("classpath:prompts/adopter-extractor-system.st") Resource prompt,
                                  Messages messages, AgentSettings settings) throws IOException {
-        this.chat = Agents.client(builder, settings.optionsFor("adopter-extractor"));
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.ADOPTER_EXTRACTOR));
         this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
 
@@ -38,7 +38,7 @@ public class AdopterExtractorAgent {
                 .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
                 .call()
                 .responseEntity(AdopterProfile.class);
-        AgentTelemetry.log("adopter-extractor", "transcript", response.response());
+        AgentTelemetry.log(AgentRole.ADOPTER_EXTRACTOR, "transcript", response.response());
         AdopterProfile profile = response.entity();
         if (profile == null) throw new IllegalStateException("Could not extract the adopter profile");
         return profile;

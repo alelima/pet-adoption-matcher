@@ -34,7 +34,7 @@ public class MatcherAgent {
     public MatcherAgent(ChatClient.Builder builder, JsonMapper json,
                         @Value("classpath:prompts/matcher-system.st") Resource prompt,
                         Messages messages, AgentSettings settings) throws IOException {
-        this.chat = Agents.client(builder, settings.optionsFor("matcher"));
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.MATCHER));
         this.json = json;
         this.systemPrompt = Agents.prompt(prompt, messages.languageName());
     }
@@ -83,7 +83,7 @@ public class MatcherAgent {
                 .call()
                 .responseEntity(MatchAssessment.class);
 
-        AgentTelemetry.log(extra.isEmpty() ? "matcher" : "matcher-revise",
+        AgentTelemetry.log(AgentRole.MATCHER, extra.isEmpty() ? "" : "revision",
                 animal.id() + "×" + adopter.id(), response.response());
 
         MatchAssessment assessment = response.entity();

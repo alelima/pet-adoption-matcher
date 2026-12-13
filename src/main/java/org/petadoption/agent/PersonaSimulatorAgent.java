@@ -34,7 +34,7 @@ public class PersonaSimulatorAgent {
 
     public PersonaSimulatorAgent(ChatClient.Builder builder,
                                  Messages messages, AgentSettings settings) {
-        this.chat = Agents.client(builder, settings.optionsFor("persona"));
+        this.chat = Agents.client(builder, settings.optionsFor(AgentRole.PERSONA));
         this.language = messages.languageName();
     }
 
@@ -49,7 +49,7 @@ public class PersonaSimulatorAgent {
                             .param("context", context).param("question", question))
                     .call()
                     .chatResponse();
-            AgentTelemetry.log("persona", "answer-" + history.size(), response);
+            AgentTelemetry.log(AgentRole.PERSONA, "answer-" + history.size(), response);
             String answer = response.getResult().getOutput().getText().trim();
             history.add("- Q: " + question + " A: " + answer);
             return answer;

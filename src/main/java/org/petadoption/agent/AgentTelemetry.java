@@ -13,10 +13,16 @@ final class AgentTelemetry {
 
     private AgentTelemetry() {}
 
-    static void log(String agent, String subject, ChatResponse response) {
+    static void log(AgentRole role, String subject, ChatResponse response) {
+        log(role, "", subject, response);
+    }
+
+    /** @param step empty, or a sub-step of the role's work (e.g. "revision") */
+    static void log(AgentRole role, String step, String subject, ChatResponse response) {
         if (response == null || response.getMetadata() == null) return;
         var metadata = response.getMetadata();
         var usage = metadata.getUsage();
+        String agent = step.isEmpty() ? role.key() : role.key() + "-" + step;
         log.info("agent={} subject={} model={} inputTokens={} outputTokens={}",
                 agent, subject, metadata.getModel(),
                 usage == null ? "?" : usage.getPromptTokens(),
