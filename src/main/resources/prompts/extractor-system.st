@@ -40,6 +40,9 @@ Rules:
    (e.g. "another dog only after a supervised meeting", "needs a home without stairs").
 10. evidence: for every field that is not UNKNOWN, add an item with a VERBATIM quote copied
     from the profile, in its original language. Do not translate or summarize the quote.
+    This includes species, which is easy to skip because it seems obvious: quote the words
+    that say it. Only use the field names of the requested format; facts that have no field
+    (sex, breed, sterilization...) get no evidence item.
     field = the EXACT field name in the requested format (e.g. "goodWithCats", "okApartment",
     "age", "energyLevel"). Never use nicknames like "cats" or "dogs".
 11. healthNeeds, restrictions and temperament: short phrases, written in {language}.

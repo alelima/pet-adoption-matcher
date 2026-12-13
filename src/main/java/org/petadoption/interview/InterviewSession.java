@@ -5,6 +5,7 @@ import org.petadoption.agent.AdopterExtractorAgent;
 import org.petadoption.agent.InterviewerAgent;
 import org.petadoption.domain.AdopterProfile;
 import org.petadoption.domain.Enums.InterviewTopic;
+import org.petadoption.guardrail.EvidenceCoherence;
 import org.petadoption.guardrail.EvidenceVerifier;
 import org.petadoption.guardrail.PiiRedactor;
 import org.slf4j.Logger;
@@ -35,10 +36,6 @@ public class InterviewSession {
     public record Outcome(AdopterProfile profile, List<Exchange> transcript,
                           Set<InterviewTopic> missingTopics, List<String> redactions,
                           List<String> evidenceProblems) {}
-
-    /** Fields that drive dealbreakers: a value without a quote here is suspicious. */
-    static final Set<String> CRITICAL_FIELDS = Set.of(
-            "housing", "landlordAllowsPets", "hoursAlonePerDay", "kidsAges", "currentPets", "wantedSpecies");
 
     private final InterviewerAgent interviewer;
     private final AdopterExtractorAgent extractor;
@@ -89,8 +86,11 @@ public class InterviewSession {
         AdopterProfile extracted = extractor.extract(transcript);
 
         // Quotes must appear in the transcript (already filtered by the PII guardrail).
-        var check = verifier.verify(extracted.evidence(), InterviewerAgent.format(transcript), CRITICAL_FIELDS);
-        check.problems().forEach(problem -> log.warn("profile of {}: {}", adopterId, problem));
+        var check = verifier.verify(extracted.evidence(), InterviewerAgent.format(transcript));
+        List<String> evidenceProblems = new ArrayList<>(check.problems());
+        // Fields marked @EvidenceRequired need a quote; quoted fields must not be UNKNOWN.
+        evidenceProblems.addAll(EvidenceCoherence.check(extracted.withEvidence(check.valid()), check.valid()));
+        evidenceProblems.forEach(problem -> log.warn("profile of {}: {}", adopterId, problem));
 
         // id and name come from the system, never from the model (and never a real name).
         AdopterProfile profile = new AdopterProfile(adopterId, adopterId + " (interview)", extracted.housing(),
@@ -99,6 +99,6 @@ public class InterviewSession {
                 extracted.currentPets() == null ? List.of() : extracted.currentPets(),
                 extracted.experience(), extracted.wantedSpecies() == null ? List.of() : extracted.wantedSpecies(),
                 extracted.expectations(), check.valid());
-        return new Outcome(profile, transcript, missing, redactions, check.problems());
+        return new Outcome(profile, transcript, missing, redactions, List.copyOf(evidenceProblems));
     }
 }
