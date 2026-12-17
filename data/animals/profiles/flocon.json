@@ -23,8 +23,8 @@
     "value" : 0
   },
   "healthNeeds" : [ ],
-  "restrictions" : [ "Nécessite un grand enclos et des sorties quotidiennes dans le salon", "Ne convient pas aux enfants de moins de 9 ans", "Ne doit pas être porté" ],
-  "temperament" : [ "Curieux", "Gourmand", "Terrorisé par les chiens", "N'aime pas être porté" ],
+  "restrictions" : [ "Nécessite un grand enclos et des sorties quotidiennes dans le salon", "Ne convient pas aux enfants de moins de 9 ans", "Ne convient pas aux foyers avec des chiens" ],
+  "temperament" : [ "Curieux", "Gourmand", "N'aime pas être porté" ],
   "sourceLanguage" : "fr",
   "evidence" : [ {
     "field" : "species",
@@ -47,5 +47,20 @@
   }, {
     "field" : "okApartment",
     "quote" : "Il vit très bien en appartement"
+  }, {
+    "field" : "restrictions",
+    "quote" : "à condition d'avoir un grand enclos et des sorties quotidiennes dans le salon"
+  }, {
+    "field" : "restrictions",
+    "quote" : "Il convient à des enfants à partir de 9 ans, qui savent le laisser venir à eux."
+  }, {
+    "field" : "restrictions",
+    "quote" : "Les chiens, en revanche, le terrorisent."
+  }, {
+    "field" : "temperament",
+    "quote" : "Flocon est curieux et gourmand."
+  }, {
+    "field" : "temperament",
+    "quote" : "Il n'aime pas être porté"
   } ]
 }

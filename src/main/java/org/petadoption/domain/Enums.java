@@ -29,7 +29,14 @@ public final class Enums {
 
     public enum Housing { HOUSE, APARTMENT, CONDO }
 
-    public enum Experience { NONE, SOME, EXPERIENCED }
+    /** UNKNOWN when the interview didn't cover it: an experience rule must not rule out on a guess. */
+    public enum Experience { NONE, SOME, EXPERIENCED, UNKNOWN }
+
+    /**
+     * What the animal profile asks of the adopter's experience. REQUIRED and PREFERRED are kept
+     * apart because only a requirement rules a pair out; a preference becomes a question.
+     */
+    public enum ExperienceNeed { REQUIRED, PREFERRED, NOT_NEEDED, UNKNOWN }
 
     /** Where a dealbreaker came from: a deterministic rule or the LLM's judgment. */
     public enum Source { RULE, LLM }

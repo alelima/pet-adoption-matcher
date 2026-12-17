@@ -17,7 +17,7 @@
   "goodWithDogs" : "YES",
   "goodWithCats" : "NO",
   "okApartment" : "NO",
-  "needsExperiencedOwner" : "YES",
+  "needsExperiencedOwner" : "PREFERRED",
   "maxHoursAlone" : {
     "status" : "LIMITED",
     "value" : 6

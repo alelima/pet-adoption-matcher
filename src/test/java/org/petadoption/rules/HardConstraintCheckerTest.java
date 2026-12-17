@@ -22,9 +22,22 @@ class HardConstraintCheckerTest {
     }
 
     private static AnimalProfile cat(Compat dogs, Limit minKidsAge, Limit maxHoursAlone) {
+        return cat(dogs, minKidsAge, maxHoursAlone, ExperienceNeed.NOT_NEEDED);
+    }
+
+    private static AnimalProfile cat(Compat dogs, Limit minKidsAge, Limit maxHoursAlone, ExperienceNeed experience) {
         return new AnimalProfile("minou", "Minou", Species.CAT, Age.ofYears(7), AgeGroup.ADULT, Size.MEDIUM,
                 EnergyLevel.LOW, Compat.YES, minKidsAge, dogs, Compat.UNKNOWN, Compat.YES,
-                Compat.NO, maxHoursAlone, List.of(), List.of(), List.of(), List.of(), "fr");
+                experience, maxHoursAlone, List.of(), List.of(), List.of(), List.of(), "fr");
+    }
+
+    private static AnimalProfile catNeeding(ExperienceNeed experience) {
+        return cat(Compat.UNKNOWN, Limit.UNKNOWN, Limit.UNKNOWN, experience);
+    }
+
+    private static AdopterProfile withExperience(Experience experience) {
+        return new AdopterProfile("x", "X", Housing.HOUSE, false, true, 4, EnergyLevel.MEDIUM,
+                List.of(), List.of(), experience, List.of(Species.CAT), "", null);
     }
 
     private static AdopterProfile aloneFor(int hours) {
@@ -37,7 +50,7 @@ class HardConstraintCheckerTest {
                 kids, pets, Experience.SOME, List.of(Species.CAT, Species.DOG), "", null);
     }
 
-    private static List<String> codes(List<Dealbreaker> dealbreakers) {
+    private static List<DealbreakerRule> codes(List<Dealbreaker> dealbreakers) {
         return dealbreakers.stream().map(Dealbreaker::rule).toList();
     }
 
@@ -45,13 +58,13 @@ class HardConstraintCheckerTest {
     void catThatHatesDogsNeverMatchesHomeWithDog() {
         var result = checker.check(cat(Compat.NO, Limit.UNKNOWN),
                 adopter(Housing.HOUSE, List.of(), List.of(new CurrentPet(Species.DOG, "labrador"))));
-        assertThat(codes(result)).containsExactly("NOT_GOOD_WITH_DOGS");
+        assertThat(codes(result)).containsExactly(DealbreakerRule.NOT_GOOD_WITH_DOGS);
     }
 
     @Test
     void kidsBelowMinimumAgeAreEliminatory() {
         var result = checker.check(cat(Compat.YES, Limit.of(10)), adopter(Housing.HOUSE, List.of(4, 12), List.of()));
-        assertThat(codes(result)).containsExactly("KIDS_TOO_YOUNG");
+        assertThat(codes(result)).containsExactly(DealbreakerRule.KIDS_TOO_YOUNG);
     }
 
     @Test
@@ -67,14 +80,14 @@ class HardConstraintCheckerTest {
     void landlordRefusalEliminatesEverything() {
         var adopter = new AdopterProfile("x", "X", Housing.APARTMENT, false, false, 4, EnergyLevel.LOW,
                 List.of(), List.of(), Experience.NONE, List.of(Species.CAT), "", null);
-        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly("LANDLORD_FORBIDS_PETS");
+        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly(DealbreakerRule.LANDLORD_FORBIDS_PETS);
     }
 
     @Test
     void unwantedSpeciesIsEliminatory() {
         var adopter = new AdopterProfile("x", "X", Housing.HOUSE, true, true, 4, EnergyLevel.HIGH,
                 List.of(), List.of(), Experience.SOME, List.of(Species.DOG), "", null);
-        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly("SPECIES_NOT_WANTED");
+        assertThat(codes(checker.check(cat(Compat.YES, Limit.UNKNOWN), adopter))).containsExactly(DealbreakerRule.SPECIES_NOT_WANTED);
     }
 
     // --- The three states of a limit (the maxHoursAlone = 0 regression) ---
@@ -82,7 +95,7 @@ class HardConstraintCheckerTest {
     @Test
     void limitedHoursAloneEliminatesWhenExceeded() {
         var result = checker.check(cat(Compat.YES, Limit.UNKNOWN, Limit.of(6)), aloneFor(8));
-        assertThat(codes(result)).containsExactly("TOO_MANY_HOURS_ALONE");
+        assertThat(codes(result)).containsExactly(DealbreakerRule.TOO_MANY_HOURS_ALONE);
     }
 
     @Test
@@ -107,5 +120,40 @@ class HardConstraintCheckerTest {
         var adopter = aloneFor(10);
         assertThat(checker.check(cat, adopter)).isEmpty();
         assertThat(checker.openQuestions(cat, adopter)).hasSize(1);
+    }
+
+    @Test
+    void requiredExperienceRulesOutLittleExperience() {
+        assertThat(codes(checker.check(catNeeding(ExperienceNeed.REQUIRED), withExperience(Experience.NONE))))
+                .containsExactly(DealbreakerRule.EXPERIENCE_REQUIRED);
+        assertThat(codes(checker.check(catNeeding(ExperienceNeed.REQUIRED), withExperience(Experience.SOME))))
+                .containsExactly(DealbreakerRule.EXPERIENCE_REQUIRED);
+        assertThat(checker.check(catNeeding(ExperienceNeed.REQUIRED), withExperience(Experience.EXPERIENCED)))
+                .isEmpty();
+    }
+
+    @Test
+    void preferredExperienceNeverRulesOutButAsks() {
+        AnimalProfile animal = catNeeding(ExperienceNeed.PREFERRED);
+        AdopterProfile beginner = withExperience(Experience.NONE);
+        assertThat(checker.check(animal, beginner)).isEmpty();
+        assertThat(checker.openQuestions(animal, beginner)).anyMatch(question -> question.contains("prefers"));
+        assertThat(checker.openQuestions(animal, withExperience(Experience.EXPERIENCED))).isEmpty();
+    }
+
+    @Test
+    void unknownAdopterExperienceNeverRulesOutButAsks() {
+        AnimalProfile animal = catNeeding(ExperienceNeed.REQUIRED);
+        AdopterProfile unknown = withExperience(Experience.UNKNOWN);
+        assertThat(checker.check(animal, unknown)).isEmpty();
+        assertThat(checker.openQuestions(animal, unknown)).anyMatch(question -> question.contains("not known"));
+    }
+
+    @Test
+    void noExperienceNeedNeverRulesOut() {
+        for (ExperienceNeed need : List.of(ExperienceNeed.NOT_NEEDED, ExperienceNeed.UNKNOWN)) {
+            assertThat(checker.check(catNeeding(need), withExperience(Experience.NONE))).as("%s", need).isEmpty();
+            assertThat(checker.openQuestions(catNeeding(need), withExperience(Experience.NONE))).as("%s", need).isEmpty();
+        }
     }
 }

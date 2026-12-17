@@ -15,7 +15,7 @@ public record AdopterProfile(
         EnergyLevel activityLevel,
         @EvidenceRequired List<Integer> kidsAges,
         @EvidenceRequired List<CurrentPet> currentPets,
-        Experience experience,
+        @EvidenceRequired Experience experience,
         @EvidenceRequired List<Species> wantedSpecies,
         String expectations,
         // Phase 2: quotes from the interview transcript. Null for hand-written profiles.

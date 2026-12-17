@@ -13,7 +13,7 @@ class ProfileConsistencyTest {
     private static AnimalProfile perle(Compat goodWithKids, Limit minKidsAge) {
         return new AnimalProfile("perle", "Perle", Species.CAT, Age.ofYears(12), AgeGroup.SENIOR, Size.UNKNOWN,
                 EnergyLevel.LOW, goodWithKids, minKidsAge, Compat.NO, Compat.NO, Compat.YES,
-                Compat.UNKNOWN, Limit.UNKNOWN, List.of(), List.of(), List.of(), List.of(), "fr");
+                ExperienceNeed.UNKNOWN, Limit.UNKNOWN, List.of(), List.of(), List.of(), List.of(), "fr");
     }
 
     @Test

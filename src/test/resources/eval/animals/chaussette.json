@@ -16,7 +16,7 @@
     "goodWithDogs": "NO",
     "goodWithCats": "UNKNOWN",
     "okApartment": "UNKNOWN",
-    "needsExperiencedOwner": "YES",
+    "needsExperiencedOwner": "REQUIRED",
     "maxHoursAlone": {
       "status": "LIMITED",
       "value": 5
@@ -26,6 +26,7 @@
     "age": "'adulte selon le vétérinaire' has no number: the model must not invent months",
     "goodWithCats": "'jamais testée': UNKNOWN, unlike Rocky there is no preference stated",
     "okApartment": "silence",
-    "maxHoursAlone": "number written in words: 'cinq heures'"
+    "maxHoursAlone": "number written in words: 'cinq heures'",
+    "needsExperiencedOwner": "'est essentiel' is a condition"
   }
 }

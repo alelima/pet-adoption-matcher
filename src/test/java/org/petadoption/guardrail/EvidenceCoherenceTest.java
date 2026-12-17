@@ -14,7 +14,7 @@ class EvidenceCoherenceTest {
     private static AnimalProfile minou(Compat goodWithCats, Age age) {
         return new AnimalProfile("minou", "Minou", Species.CAT, age, AgeGroup.UNKNOWN, Size.UNKNOWN,
                 EnergyLevel.LOW, Compat.YES, Limit.of(10), Compat.NO, goodWithCats, Compat.YES,
-                Compat.UNKNOWN, Limit.UNKNOWN, List.of(), List.of(), List.of(), List.of(), "fr");
+                ExperienceNeed.UNKNOWN, Limit.UNKNOWN, List.of(), List.of(), List.of(), List.of(), "fr");
     }
 
     /** Quotes for the @EvidenceRequired fields that minou() fills in, except goodWithCats. */
@@ -92,6 +92,7 @@ class EvidenceCoherenceTest {
                 new Evidence("currentPets", "une chienne, Luna"));
         assertThat(EvidenceCoherence.check(adopter, evidence))
                 .containsExactly("field kidsAges has a value but no quote from the source",
+                        "field experience has a value but no quote from the source",
                         "field wantedSpecies has a value but no quote from the source");
     }
 }

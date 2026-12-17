@@ -32,7 +32,7 @@ public record AnimalProfile(
         @EvidenceRequired Compat goodWithDogs,
         @EvidenceRequired Compat goodWithCats,
         @EvidenceRequired Compat okApartment,
-        Compat needsExperiencedOwner,
+        @EvidenceRequired ExperienceNeed needsExperiencedOwner,
         @EvidenceRequired Limit maxHoursAlone,
         List<String> healthNeeds,
         List<String> restrictions,
