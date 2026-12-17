@@ -1,0 +1,20 @@
+Interviewer: Bonjour ! Merci de votre intérêt pour l'adoption. Pour commencer : habitez-vous une maison, un appartement ou un condo ? Êtes-vous propriétaire ou locataire ?
+Adopter: On est propriétaires d'une maison à la campagne, avec une grande cour clôturée.
+
+Interviewer: Quel animal cherchez-vous ?
+Adopter: Un chien, de taille moyenne ou grande.
+
+Interviewer: Qui vit avec vous ?
+Adopter: Ma conjointe et nos deux enfants, Léa qui a 9 ans et Tom qui a 4 ans. Et un bébé arrive en avril !
+
+Interviewer: Avez-vous déjà des animaux ?
+Adopter: Oui, Nala, notre chienne de 5 ans, très sociable, et un vieux matou qui dort toute la journée.
+
+Interviewer: Combien d'heures par jour l'animal serait-il seul ?
+Adopter: Jamais, ma conjointe travaille de la maison à temps plein.
+
+Interviewer: Quelle expérience avez-vous avec les chiens ?
+Adopter: On a toujours eu des chiens, des bergers allemands surtout. On a aussi fait des cours d'obéissance avec Nala.
+
+Interviewer: Et votre niveau d'activité ?
+Adopter: Très actif : on fait de la randonnée chaque fin de semaine et je cours trois fois par semaine.

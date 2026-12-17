@@ -1,0 +1,23 @@
+Interviewer: Bonjour ! Merci de votre intérêt pour l'adoption. Pour commencer : habitez-vous une maison, un appartement ou un condo ? Êtes-vous propriétaire ou locataire ?
+Adopter: Je loue un appartement dans un triplex. Mon propriétaire n'a rien contre les animaux, c'est même écrit dans le bail.
+
+Interviewer: Avez-vous des animaux en ce moment ?
+Adopter: Oui, mon chat Ti-Gris, il a 8 ans.
+
+Interviewer: Quel animal aimeriez-vous adopter ?
+Adopter: Un deuxième chat, pour tenir compagnie à Ti-Gris.
+
+Interviewer: Combien d'heures par jour l'animal resterait-il seul ?
+Adopter: Je suis infirmière et je fais des quarts de douze heures, trois jours par semaine. Avec le trajet, je suis partie environ treize heures ces jours-là. Les autres jours, je suis à la maison.
+
+Interviewer: Des enfants vivent-ils avec vous ?
+Adopter: Non, pas d'enfants.
+
+Interviewer: Quelle est votre expérience avec les animaux ?
+Adopter: J'ai toujours eu des chats, depuis l'enfance. J'en ai eu quatre en tout.
+
+Interviewer: Comment décririez-vous votre mode de vie ?
+Adopter: Je suis plutôt casanière quand je ne travaille pas.
+
+Interviewer: Avez-vous une cour ?
+Adopter: Non, juste une galerie à l'arrière.

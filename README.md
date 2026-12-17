@@ -95,12 +95,18 @@ The tests don't call any LLM: they are deterministic, free and fast. They cover 
 ### Evals (against the real model)
 
 ```bash
-mvn -Peval test                          # all cases (~2.5 min per case on an Apple M4)
+mvn -Peval test                          # both extractors, all cases (~20-30 s per case on an Apple M4)
+mvn -Peval test -Dtest=AdopterExtractionEval   # one extractor
 mvn -Peval test -Deval.cases=perle,gus   # only some cases, while tuning a prompt
 mvn -Peval test -Deval.repeat=3          # every case 3 times: how stable is each answer?
 ```
 
-The extraction eval runs the real extractor on every profile in `data/animals/raw` and compares its decision fields with hand-written expected values in `src/test/resources/eval/animals`. Each case has notes on the trap it tests (a number written in words, an age with no number, silence that must stay UNKNOWN...). The report goes to `target/eval/extraction-report.md`.
+The extraction evals run the real extractors and compare their decision fields with hand-written expected values:
+
+- **Animals**: every profile in `data/animals/raw`, expected values in `src/test/resources/eval/animals`.
+- **Adopters**: fictional interview transcripts in `src/test/resources/eval/adopters` (`<id>.txt`, with `<id>.json` next to it). They follow the real interview path: personal-data filter, extraction, quote verification.
+
+Each case has notes on the trap it tests (a number written in words, an age with no number, a niece who visits but doesn't live there, a pet that died last year...). Fields are graded in the form the decisions use: for example, current pets as the set of species. Reports go to `target/eval/<animal|adopter>-extraction-report.md`.
 
 Errors are graded by their consequence:
 

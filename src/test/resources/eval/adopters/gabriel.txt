@@ -1,0 +1,23 @@
+Interviewer: Bonjour ! Merci de votre intérêt pour l'adoption. Pour commencer : habitez-vous une maison, un appartement ou un condo ? Êtes-vous propriétaire ou locataire ?
+Adopter: J'habite chez mes parents, dans leur maison. Il y a une cour, mais elle n'est pas clôturée.
+
+Interviewer: Les propriétaires de la maison sont-ils d'accord pour accueillir un animal ?
+Adopter: Oui, mes parents sont d'accord, on en a parlé ensemble.
+
+Interviewer: Qui vit dans la maison ?
+Adopter: Mes parents, moi, et mon petit frère qui a 16 ans.
+
+Interviewer: Y a-t-il déjà des animaux ?
+Adopter: Oui, mes parents ont deux chats, deux sœurs de 10 ans assez indépendantes.
+
+Interviewer: Quel animal souhaitez-vous adopter ?
+Adopter: Un chien, pour faire du vélo et courir avec moi.
+
+Interviewer: Combien d'heures l'animal serait-il seul pendant une journée typique ?
+Adopter: Je suis étudiant. Les jours où j'ai des cours, il n'y a personne à la maison de 8 h à 16 h, parce que mes parents travaillent aussi.
+
+Interviewer: Avez-vous de l'expérience avec les animaux ?
+Adopter: Seulement avec les chats de mes parents. Jamais eu de chien.
+
+Interviewer: Quel est votre niveau d'activité ?
+Adopter: Je fais du vélo tous les jours, été comme hiver.

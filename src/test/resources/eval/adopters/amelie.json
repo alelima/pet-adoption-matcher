@@ -1,0 +1,22 @@
+{
+  "expected": {
+    "housing": "APARTMENT",
+    "hasYard": false,
+    "landlordAllowsPets": true,
+    "hoursAlonePerDay": 9,
+    "activityLevel": "LOW",
+    "kidsAges": [],
+    "currentPets": [],
+    "experience": "SOME",
+    "wantedSpecies": [
+      "CAT"
+    ]
+  },
+  "notes": {
+    "housing": "'5½' is Québec apartment notation",
+    "landlordAllowsPets": "the lease allows cats, the species she wants: true",
+    "hoursAlonePerDay": "arithmetic: 8 h to 17 h is 9 hours; the remote days do not count, the longest day does",
+    "kidsAges": "a niece who visits does not live in the home",
+    "experience": "a family cat as a child, no animal of her own: SOME, not NONE"
+  }
+}

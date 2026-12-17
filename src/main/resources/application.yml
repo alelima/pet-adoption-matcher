@@ -27,7 +27,7 @@ petadoption:
       think: false                  # measured: with evidence last in the schema, same values and all quotes, ~5x faster; reasoning made a dealbreaker error in 2 of 4 runs
     adopter-extractor:
       model:                        # extraction needs accuracy: default model (qwen3.8)
-      think:
+      think: false                  # measured (5 interviews × 3 runs): same 135/135 and all quotes as with reasoning, ~3x faster
     matcher:
       model:
       think: false                  # measured: same verdicts without reasoning, far fewer output tokens
