@@ -16,7 +16,7 @@
     "goodWithDogs": "YES",
     "goodWithCats": "NO",
     "okApartment": "NO",
-    "needsExperiencedOwner": "YES",
+    "needsExperiencedOwner": "PREFERRED",
     "maxHoursAlone": {
       "status": "LIMITED",
       "value": 6
@@ -27,6 +27,6 @@
     "energyLevel": "'husky' alone would not justify HIGH; the text says it",
     "minKidsAge": "children he met (6 and 9) do not set a minimum age",
     "goodWithCats": "'not tested' but 'we prefer a home without cats': rule 3 makes it NO",
-    "needsExperiencedOwner": "'strongly preferred' counts"
+    "needsExperiencedOwner": "'strongly preferred' is a wish, not a condition"
   }
 }

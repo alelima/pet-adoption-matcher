@@ -32,11 +32,14 @@ Rules:
    E.g. "environ 3 ans" → KNOWN, 36. "around 10 years old" → KNOWN, 120. "4 mois" → KNOWN, 4.
    If the profile doesn't state the age: UNKNOWN, 0.
    ageGroup: always leave it UNKNOWN. The system computes it from age.
-8. needsExperiencedOwner: whether the profile asks for an adopter who already has experience.
-   - YES when experience is required or preferred, in any wording (e.g. "réservé à une
-     personne habituée aux chats craintifs", "experience with large breeds is a must").
-   - NO when the profile says beginners are fine (e.g. "idéal pour une première adoption").
+8. needsExperiencedOwner: what the profile asks of the adopter's experience.
+   - REQUIRED when experience is a condition, in any wording (e.g. "réservé à une personne
+     habituée aux chats craintifs", "experience with large breeds is a must").
+   - PREFERRED when experience is wished for but not a condition (e.g. "une personne
+     expérimentée serait un plus", "ideally someone who has had a cat before").
+   - NOT_NEEDED when the profile says beginners are fine (e.g. "idéal pour une première adoption").
    - UNKNOWN when it says nothing about the adopter's experience.
+   REQUIRED rules out beginners, so when the wording is unclear between the two, choose PREFERRED.
 9. size: only from what the profile says (a size word or a weight).
    For dogs, by weight: up to 10 kg SMALL, 10 to 25 kg MEDIUM, over 25 kg LARGE.
    No size or weight in the profile: UNKNOWN.

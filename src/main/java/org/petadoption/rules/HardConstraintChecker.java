@@ -5,7 +5,10 @@ import org.petadoption.domain.AdopterProfile;
 import org.petadoption.domain.AnimalProfile;
 import org.petadoption.domain.CurrentPet;
 import org.petadoption.domain.Dealbreaker;
+import org.petadoption.domain.DealbreakerRule;
 import org.petadoption.domain.Enums.Compat;
+import org.petadoption.domain.Enums.Experience;
+import org.petadoption.domain.Enums.ExperienceNeed;
 import org.petadoption.domain.Enums.Housing;
 import org.petadoption.domain.Enums.LimitStatus;
 import org.petadoption.domain.Limit;
@@ -37,43 +40,51 @@ public class HardConstraintChecker {
 
         if (adopter.wantedSpecies() != null && !adopter.wantedSpecies().isEmpty()
                 && !adopter.wantedSpecies().contains(animal.species())) {
-            dealbreakers.add(rule("SPECIES_NOT_WANTED",
+            dealbreakers.add(rule(DealbreakerRule.SPECIES_NOT_WANTED,
                     messages.get("dealbreaker.speciesNotWanted", adopter.wantedSpecies(), animal.species())));
         }
 
         if (!adopter.landlordAllowsPets()) {
-            dealbreakers.add(rule("LANDLORD_FORBIDS_PETS", messages.get("dealbreaker.landlordForbidsPets")));
+            dealbreakers.add(rule(DealbreakerRule.LANDLORD_FORBIDS_PETS, messages.get("dealbreaker.landlordForbidsPets")));
         }
 
         List<Integer> kids = nullSafe(adopter.kidsAges());
         if (animal.goodWithKids() == Compat.NO && !kids.isEmpty()) {
-            dealbreakers.add(rule("NOT_GOOD_WITH_KIDS", messages.get("dealbreaker.notGoodWithKids", kids)));
+            dealbreakers.add(rule(DealbreakerRule.NOT_GOOD_WITH_KIDS, messages.get("dealbreaker.notGoodWithKids", kids)));
         }
         Limit minAge = limitOrUnknown(animal.minKidsAge());
         if (minAge.isLimited()) {
             List<Integer> tooYoung = kids.stream().filter(age -> age < minAge.asMinimum()).toList();
             if (!tooYoung.isEmpty()) {
-                dealbreakers.add(rule("KIDS_TOO_YOUNG",
+                dealbreakers.add(rule(DealbreakerRule.KIDS_TOO_YOUNG,
                         messages.get("dealbreaker.kidsTooYoung", minAge.value(), tooYoung)));
             }
         }
 
         if (animal.goodWithDogs() == Compat.NO && hasPet(adopter, Species.DOG)) {
-            dealbreakers.add(rule("NOT_GOOD_WITH_DOGS", messages.get("dealbreaker.notGoodWithDogs")));
+            dealbreakers.add(rule(DealbreakerRule.NOT_GOOD_WITH_DOGS, messages.get("dealbreaker.notGoodWithDogs")));
         }
         if (animal.goodWithCats() == Compat.NO && hasPet(adopter, Species.CAT)) {
-            dealbreakers.add(rule("NOT_GOOD_WITH_CATS", messages.get("dealbreaker.notGoodWithCats")));
+            dealbreakers.add(rule(DealbreakerRule.NOT_GOOD_WITH_CATS, messages.get("dealbreaker.notGoodWithCats")));
         }
 
         if (animal.okApartment() == Compat.NO && adopter.housing() != Housing.HOUSE) {
-            dealbreakers.add(rule("NOT_OK_APARTMENT", messages.get("dealbreaker.notOkApartment", adopter.housing())));
+            dealbreakers.add(rule(DealbreakerRule.NOT_OK_APARTMENT, messages.get("dealbreaker.notOkApartment", adopter.housing())));
         }
 
         // asMaximum(): LIMITED → the value; UNLIMITED and UNKNOWN → +∞ (never rules out).
         Limit maxAlone = limitOrUnknown(animal.maxHoursAlone());
         if (adopter.hoursAlonePerDay() > maxAlone.asMaximum()) {
-            dealbreakers.add(rule("TOO_MANY_HOURS_ALONE",
+            dealbreakers.add(rule(DealbreakerRule.TOO_MANY_HOURS_ALONE,
                     messages.get("dealbreaker.tooManyHoursAlone", maxAlone.value(), adopter.hoursAlonePerDay())));
+        }
+
+        // "Required" rules out an adopter who stated little or no experience. The adopter's
+        // experience is not per species ("EXPERIENCED" with cats passes a dog that needs it):
+        // the Matcher and the Reviewer judge that part, with both sources in hand.
+        if (animal.needsExperiencedOwner() == ExperienceNeed.REQUIRED && hasLittleExperience(adopter)) {
+            dealbreakers.add(rule(DealbreakerRule.EXPERIENCE_REQUIRED,
+                    messages.get("dealbreaker.experienceRequired", adopter.experience())));
         }
 
         return dealbreakers;
@@ -104,7 +115,19 @@ public class HardConstraintChecker {
         if (limitOrUnknown(animal.maxHoursAlone()).status() == LimitStatus.UNKNOWN && adopter.hoursAlonePerDay() >= 6) {
             questions.add(messages.get("question.hoursAlone", animal.name(), adopter.hoursAlonePerDay()));
         }
+        ExperienceNeed need = animal.needsExperiencedOwner();
+        if (need == ExperienceNeed.PREFERRED && hasLittleExperience(adopter)) {
+            questions.add(messages.get("question.experiencePreferred", animal.name(), adopter.experience()));
+        }
+        if ((need == ExperienceNeed.REQUIRED || need == ExperienceNeed.PREFERRED)
+                && (adopter.experience() == null || adopter.experience() == Experience.UNKNOWN)) {
+            questions.add(messages.get("question.experience", animal.name()));
+        }
         return questions;
+    }
+
+    private static boolean hasLittleExperience(AdopterProfile adopter) {
+        return adopter.experience() == Experience.NONE || adopter.experience() == Experience.SOME;
     }
 
     /** An old or incomplete profile missing the field counts as "don't know", never as "no limit". */
@@ -120,7 +143,7 @@ public class HardConstraintChecker {
         return list == null ? List.of() : list;
     }
 
-    private static Dealbreaker rule(String code, String detail) {
+    private static Dealbreaker rule(DealbreakerRule code, String detail) {
         return new Dealbreaker(code, detail, Source.RULE);
     }
 }
