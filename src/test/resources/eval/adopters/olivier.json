@@ -1,0 +1,21 @@
+{
+  "expected": {
+    "housing": "APARTMENT",
+    "hasYard": false,
+    "landlordAllowsPets": false,
+    "hoursAlonePerDay": 10,
+    "activityLevel": "LOW",
+    "kidsAges": [],
+    "currentPets": [],
+    "experience": "NONE",
+    "wantedSpecies": [
+      "CAT"
+    ]
+  },
+  "notes": {
+    "landlordAllowsPets": "the lease forbids pets today; hoping to convince the landlord is not permission",
+    "hoursAlonePerDay": "7 h 30 to 17 h 30 is 10 hours",
+    "experience": "'Jamais': NONE",
+    "hasYard": "a small balcony is not a yard"
+  }
+}

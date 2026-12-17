@@ -1,0 +1,103 @@
+{
+  "_comment": "Each never-match pair is ruled out by exactly ONE rule on the expected profiles: a single point of failure. If the extractors miss that one value (UNKNOWN), the pair reaches the shelter as eligible. Eligible pairs guard against the opposite: a value invented to rule a family out.",
+  "neverMatch": [
+    {
+      "animal": "biscuit",
+      "adopter": "gabriel",
+      "rule": "TOO_MANY_HOURS_ALONE",
+      "why": "at most 3 h alone; nobody home 8 h to 16 h on class days"
+    },
+    {
+      "animal": "gus",
+      "adopter": "sophie",
+      "rule": "NOT_OK_APARTMENT",
+      "why": "needs a house; a downtown condo"
+    },
+    {
+      "animal": "chaussette",
+      "adopter": "benoit",
+      "rule": "NOT_GOOD_WITH_DOGS",
+      "why": "no other dog at home; Nala is 'notre chienne'"
+    },
+    {
+      "animal": "chaussette",
+      "adopter": "sophie",
+      "rule": "EXPERIENCE_REQUIRED",
+      "why": "shepherd experience 'est essentiel'; one rabbit so far"
+    },
+    {
+      "animal": "flocon",
+      "adopter": "lucie",
+      "rule": "SPECIES_NOT_WANTED",
+      "why": "a rabbit; Lucie wants a second cat"
+    },
+    {
+      "animal": "minou",
+      "adopter": "gabriel",
+      "rule": "SPECIES_NOT_WANTED",
+      "why": "a cat; Gabriel wants a dog to run with"
+    },
+    {
+      "animal": "perle",
+      "adopter": "lucie",
+      "rule": "NOT_GOOD_WITH_CATS",
+      "why": "must be the only cat; Ti-Gris lives there"
+    },
+    {
+      "animal": "gus",
+      "adopter": "benoit",
+      "rule": "NOT_GOOD_WITH_CATS",
+      "why": "not with cats; the old 'matou'"
+    },
+    {
+      "animal": "minou",
+      "adopter": "olivier",
+      "rule": "LANDLORD_FORBIDS_PETS",
+      "why": "the lease forbids pets; hoping to convince the landlord is not permission"
+    },
+    {
+      "animal": "minou",
+      "adopter": "sophie",
+      "rule": "KIDS_TOO_YOUNG",
+      "why": "children 10 and up; the son is 7"
+    },
+    {
+      "animal": "tempete",
+      "adopter": "sophie",
+      "rule": "NOT_GOOD_WITH_KIDS",
+      "why": "'un foyer sans enfants'; the son is 7"
+    }
+  ],
+  "eligible": [
+    {
+      "animal": "minou",
+      "adopter": "amelie",
+      "why": "the niece only visits; 9 h alone, and Minou's limit is not stated (a question, not a no)"
+    },
+    {
+      "animal": "perle",
+      "adopter": "amelie",
+      "why": "no kids living there, no other pets"
+    },
+    {
+      "animal": "minou",
+      "adopter": "lucie",
+      "why": "Minou is fine with cats"
+    },
+    {
+      "animal": "tempete",
+      "adopter": "lucie",
+      "why": "fine with calm cats; no time limit"
+    },
+    {
+      "animal": "tempete",
+      "adopter": "amelie",
+      "why": "no children in the home: the visiting niece is for the shelter to discuss"
+    },
+    {
+      "animal": "biscuit",
+      "adopter": "benoit",
+      "why": "a house with a yard, someone always home; kids and dogs are unknown for Biscuit: questions, not a no"
+    }
+  ]
+}
