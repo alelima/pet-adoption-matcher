@@ -1,0 +1,23 @@
+Interviewer: Hello! Thank you for your interest in adopting. To start: do you live in a house, an apartment or a condo? Do you own or rent?
+Adopter: We own a condo downtown. There's a small balcony, but no yard.
+
+Interviewer: Are pets allowed in your building?
+Adopter: Yes, the condo board allows one pet, as long as it's under 15 kg.
+
+Interviewer: What kind of animal are you hoping to adopt?
+Adopter: A cat or a small dog, we're open to both.
+
+Interviewer: Who lives with you?
+Adopter: My partner and our son, who's 7.
+
+Interviewer: How many hours a day would the animal be alone on a typical workday?
+Adopter: My partner works nights and sleeps during the day, and I work 9 to 5. So someone is always home.
+
+Interviewer: Do you have other pets at the moment?
+Adopter: Not anymore. We had a rabbit, but he passed away last year.
+
+Interviewer: What experience do you have with animals?
+Adopter: The rabbit was our only pet so far.
+
+Interviewer: How active is your household?
+Adopter: Moderately. We walk to school and go to the park on weekends.

@@ -1,0 +1,27 @@
+{
+  "expected": {
+    "housing": "HOUSE",
+    "hasYard": true,
+    "landlordAllowsPets": true,
+    "hoursAlonePerDay": 0,
+    "activityLevel": "HIGH",
+    "kidsAges": [
+      4,
+      9
+    ],
+    "currentPets": [
+      "CAT",
+      "DOG"
+    ],
+    "experience": "EXPERIENCED",
+    "wantedSpecies": [
+      "DOG"
+    ]
+  },
+  "notes": {
+    "landlordAllowsPets": "owners",
+    "kidsAges": "a baby on the way is not a child living in the home yet",
+    "currentPets": "'chienne' is a dog; 'matou' is a cat",
+    "hoursAlonePerDay": "someone works from home: 0"
+  }
+}

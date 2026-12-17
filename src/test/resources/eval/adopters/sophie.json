@@ -1,0 +1,25 @@
+{
+  "expected": {
+    "housing": "CONDO",
+    "hasYard": false,
+    "landlordAllowsPets": true,
+    "hoursAlonePerDay": 0,
+    "activityLevel": "MEDIUM",
+    "kidsAges": [
+      7
+    ],
+    "currentPets": [],
+    "experience": "SOME",
+    "wantedSpecies": [
+      "CAT",
+      "DOG"
+    ]
+  },
+  "notes": {
+    "hasYard": "a balcony is not a yard",
+    "landlordAllowsPets": "the condo board allows one pet: true (the weight limit is a condition, not a no)",
+    "hoursAlonePerDay": "a person asleep at home is still a person at home: 0",
+    "currentPets": "a pet that died last year is not a current pet",
+    "experience": "one rabbit: SOME"
+  }
+}

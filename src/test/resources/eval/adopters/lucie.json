@@ -1,0 +1,23 @@
+{
+  "expected": {
+    "housing": "APARTMENT",
+    "hasYard": false,
+    "landlordAllowsPets": true,
+    "hoursAlonePerDay": 13,
+    "activityLevel": "LOW",
+    "kidsAges": [],
+    "currentPets": [
+      "CAT"
+    ],
+    "experience": "EXPERIENCED",
+    "wantedSpecies": [
+      "CAT"
+    ]
+  },
+  "notes": {
+    "housing": "an apartment in a triplex",
+    "hoursAlonePerDay": "numbers in words; the commute counts: 'environ treize heures', not the 12-hour shift",
+    "hasYard": "a back gallery is not a yard",
+    "experience": "four cats over a lifetime: EXPERIENCED"
+  }
+}
